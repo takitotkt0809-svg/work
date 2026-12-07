@@ -1,0 +1,78 @@
+const SHEET_NAME = 'MapPins';
+const FOLDER_ID = '17Uy16EOsSj2Wum4ozoLvsyYpNGCQNVUA';
+
+// 將前端傳來的 Base64 自拍照存入 Google Drive
+function saveImageToDrive(base64Data, fileName) {
+  const parts = base64Data.split(',');
+  const contentType = parts[0].match(/:(.*?);/)[1];
+  const bytes = Utilities.base64Decode(parts[1]);
+  const blob = Utilities.newBlob(bytes, contentType, fileName);
+
+  const folder = DriveApp.getFolderById(FOLDER_ID);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w800';
+}
+
+// 讀取該房間的所有打卡照片與座標 (GET)
+function doGet(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const room = e.parameter.room || 'default';
+  const data = sheet.getDataRange().getValues();
+  const pins = [];
+
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][1]) === String(room)) {
+      pins.push({
+        id: data[i][0],
+        room: data[i][1],
+        userName: data[i][2],
+        lat: Number(data[i][3]),
+        lng: Number(data[i][4]),
+        caption: data[i][5],
+        photoUrl: data[i][6],
+        timestamp: data[i][7]
+      });
+    }
+  }
+  return jsonResponse({ success: true, pins: pins });
+}
+
+// 新增自拍打卡點 (POST)
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    const req = JSON.parse(e.postData.contents);
+
+    if (req.action === 'checkin') {
+      const fileName = `${req.room}_${req.userName}_${Date.now()}.jpg`;
+      const photoUrl = saveImageToDrive(req.photoBase64, fileName);
+      const timeStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'MM/dd HH:mm');
+
+      sheet.appendRow([
+        'PIN' + Date.now(),
+        req.room,
+        req.userName,
+        req.lat,
+        req.lng,
+        req.caption || '在這裡打卡！',
+        photoUrl,
+        timeStr
+      ]);
+      return jsonResponse({ success: true });
+    }
+    return jsonResponse({ success: false, error: '未知指令' });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
