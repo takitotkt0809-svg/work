@@ -271,7 +271,7 @@
       <div class="cover-box">
         <div class="cover-badge">✨ 場次 Cosplay 隨機抽角救星</div>
         <h1 class="cover-title">場次攪拌小幫手！<br>你的攪拌救星✨</h1>
-        <p class="cover-sub">原圖零壓縮儲存｜系統原生面板分享原圖＋連結｜同場次同日期自動歸類</p>
+        <p class="cover-sub">原圖零壓縮儲存｜系統面板分享網站連結＋原圖｜同場次同日期自動歸類</p>
         <button class="btn btn-primary btn-start" onclick="goToView('view-menu')">開始🌈🕒攪拌計畫！</button>
       </div>
     </section>
@@ -463,13 +463,10 @@
       { name: "さんばか", img: makeAvatar("さんばか", "#0284c7", "#c084fc"), meta: "🌈🕒 JP組三人女子組合｜共三人", desc: "可討論制服、三週年或幻想風團服！" }
     ];
 
-    /* ==========================================================
-       IndexedDB 原圖儲存（不限制照片大小與像素畫質）
-       ========================================================== */
     const DB_NAME = "cosplay_mixer_db_v1";
     const STORE_NAME = "records";
     let recordsCache = [];
-    let photoObjectUrls = new Map(); // id -> objectURL for preview
+    let photoObjectUrls = new Map();
 
     function openDB() {
       return new Promise((resolve, reject) => {
@@ -540,7 +537,7 @@
     let currentMode = "solo", selectedCategory = "", currentSetup = null, currentResult = null;
     let activeDayTab = 0, pairIndices = { a: 0, b: 0 };
     let selectedRecordKeys = new Set();
-    let draftPhotosByDay = {}; // { 0: File/Blob }
+    let draftPhotosByDay = {};
     let currentUploadDay = 0;
 
     window.addEventListener("DOMContentLoaded", async () => {
@@ -579,32 +576,33 @@
       return url.toString();
     }
 
-    async function shareViaSystemPanel(title, text, shareUrl, files = []) {
-      if (navigator.share) {
-        if (files.length && navigator.canShare && navigator.canShare({ files })) {
-          try {
-            await navigator.share({ title, text, url: shareUrl, files });
-            showToast("已開啟系統分享面板（附原圖）！");
-            return;
-          } catch (err) {
-            if (err.name === "AbortError") return;
-          }
-        }
+    async function shareWebsite(title, siteUrl, files = []) {
+      if (!navigator.share) {
         try {
-          await navigator.share({ title, text, url: shareUrl });
-          showToast("已開啟系統分享面板！");
+          await navigator.clipboard.writeText(siteUrl);
+          showToast("此裝置無系統分享面板，已複製網站連結");
+        } catch {
+          prompt("請複製以下網站連結：", siteUrl);
+        }
+        return;
+      }
+
+      if (files.length && navigator.canShare && navigator.canShare({ files, url: siteUrl })) {
+        try {
+          await navigator.share({ title, url: siteUrl, files });
+          showToast("已開啟系統分享面板（網站連結＋原圖）");
           return;
         } catch (err) {
           if (err.name === "AbortError") return;
-          showToast("無法開啟系統分享面板，請改用 HTTPS 網址測試");
-          return;
         }
       }
+
       try {
-        await navigator.clipboard.writeText(shareUrl);
-        showToast("此裝置無系統分享面板，已複製連結");
-      } catch {
-        prompt("請複製以下分享連結：", shareUrl);
+        await navigator.share({ title, url: siteUrl });
+        showToast("已開啟系統分享面板（網站連結）");
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        showToast("無法開啟系統分享面板，請改用 HTTPS 網址測試");
       }
     }
 
@@ -615,7 +613,7 @@
       if (!date || !eventName || !days) return showToast("請先填完日期、場次名稱與天數！");
       if (currentMode !== "group" && !selectedCategory) return showToast("請先勾選 VTUBER 或動漫角色！");
       const payload = { type: "setup", mode: currentMode, date, event: eventName, days, category: selectedCategory };
-      shareViaSystemPanel(`一起來攪拌！${eventName}`, `${eventName} / ${date}`, buildShareUrl(payload));
+      shareWebsite(`場次攪拌小幫手｜${eventName}`, buildShareUrl(payload), []);
     }
 
     function checkUrlShareParam() {
@@ -902,7 +900,7 @@
     async function confirmDayPhotosUpload(gi, ei) {
       const g = recordsCache[gi];
       g.entries[ei].photosByDay = { ...draftPhotosByDay };
-      Object.keys(photoObjectUrls).forEach(k => { if (k.startsWith("draft_")) revokePhotoUrl(k); });
+      Array.from(photoObjectUrls.keys()).forEach(k => { if (k.startsWith("draft_")) revokePhotoUrl(k); });
       await putGroupToDB(g);
       closeModal();
       renderHistoryList();
@@ -937,7 +935,7 @@
         <div class="day-photo-grid">${photosHtml}</div>
         <div class="form-actions">
           <button class="btn btn-outline" onclick="openSubmitHomeworkModal(${gi},${ai})">📷 上傳 / 更換各日原圖</button>
-          <button class="share-fab" title="透過系統面板分享連結與原圖" onclick="shareReviewRecord(${gi},${ai})">📤</button>
+          <button class="share-fab" title="透過系統面板分享網站連結與原圖" onclick="shareReviewRecord(${gi},${ai})">📤</button>
         </div>
       `);
     }
@@ -969,9 +967,8 @@
           return new File([blob], `${g.event}_Day${Number(day) + 1}_${idx + 1}.${ext}`, { type: blob.type || "image/jpeg" });
         });
 
-      await shareViaSystemPanel(
-        `攪拌回顧｜${g.event}`,
-        `${g.event}（${g.date}）的 ${e.modeLabel} 回顧，點開連結可自動歸類並補傳你的原圖！`,
+      await shareWebsite(
+        `攪拌回顧｜${g.event}（${g.date}）`,
         buildShareUrl(sharePayload),
         files
       );
