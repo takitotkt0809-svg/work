@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>場次攪拌小幫手！你的攪拌救星✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================
+       1. 便當盒網格風 (Bento Grid) 全域設計變數
+       ========================================= */
+    :root {
+      --bg-color: #f4f6fb;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --accent-pink: #ec4899;
+      --danger: #ef4444;
+      --radius-lg: 24px;
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.08);
+      --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans TC', sans-serif; }
+
+    body {
+      background-color: var(--bg-color);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app-container { width: 100%; max-width: 900px; margin: auto; }
+    .view { display: none; animation: fadeIn 0.35s ease; }
+    .view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 999px; border: none;
+      font-size: 1rem; font-weight: 700; cursor: pointer; transition: var(--transition);
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #fff; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35); }
+    .btn-secondary { background: #e2e8f0; color: var(--text-main); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #fff; border: 2px solid var(--card-border); color: var(--text-main); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-fav { background: #fdf2f8; color: var(--accent-pink); border: 2px solid #fbcfe8; }
+    .btn-fav:hover { background: #fce7f3; }
+    .btn-danger { background: #fef2f2; color: var(--danger); border: 2px solid #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 8px 14px; font-size: 0.88rem; }
+
+    /* =========================================
+       2. 封面與便當盒主選單
+       ========================================= */
+    .cover-box {
+      background: var(--card-bg); border-radius: var(--radius-lg); padding: 60px 30px;
+      text-align: center; border: 1px solid var(--card-border); box-shadow: var(--shadow-md);
+      position: relative; overflow: hidden;
+    }
+    .cover-badge {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: #eef2ff; color: var(--primary); font-size: 0.85rem; font-weight: 700; margin-bottom: 18px;
+    }
+    .cover-title {
+      font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; line-height: 1.25; margin-bottom: 12px;
+      background: linear-gradient(135deg, #1e293b, #4f46e5, #ec4899);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .cover-sub { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 36px; }
+    .btn-start { font-size: 1.25rem; padding: 16px 38px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; flex-wrap: wrap; }
+    .brand-mini { font-weight: 900; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .bento-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .bento-card {
+      background: var(--card-bg); border-radius: var(--radius-lg); padding: 32px 28px;
+      border: 1px solid var(--card-border); box-shadow: var(--shadow-sm); cursor: pointer;
+      transition: var(--transition); display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 190px; position: relative; overflow: hidden;
+    }
+    .bento-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: #cbd5e1; }
+    .bento-card.wide { grid-column: span 2; min-height: 150px; flex-direction: row; align-items: center; }
+    .bento-icon {
+      width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin-bottom: 16px;
+    }
+    .bento-card.wide .bento-icon { margin-bottom: 0; margin-right: 20px; width: 68px; height: 68px; }
+    .bg-indigo { background: #eef2ff; }
+    .bg-pink { background: #fdf2f8; }
+    .bg-amber { background: #fffbeb; }
+    .bento-card h3 { font-size: 1.5rem; font-weight: 900; margin-bottom: 6px; }
+    .bento-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.4; }
+    .bento-arrow { position: absolute; right: 24px; bottom: 24px; font-size: 1.2rem; font-weight: 900; color: var(--text-muted); }
+
+    /* =========================================
+       3. 表單輸入區
+       ========================================= */
+    .panel {
+      background: var(--card-bg); border-radius: var(--radius-lg); padding: 32px;
+      border: 1px solid var(--card-border); box-shadow: var(--shadow-sm); position: relative;
+    }
+    .panel-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; padding-bottom: 14px; border-bottom: 1px solid var(--card-border);
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .form-group.full { grid-column: span 2; }
+    label { font-weight: 700; font-size: 0.95rem; }
+    input[type="text"], input[type="date"], input[type="number"] {
+      width: 100%; padding: 12px 16px; border-radius: 12px; border: 2px solid var(--card-border);
+      font-size: 1rem; transition: var(--transition); outline: none;
+    }
+    input:focus { border-color: var(--primary); background: #f8fafc; }
+
+    .radio-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .radio-card {
+      border: 2px solid var(--card-border); border-radius: 16px; padding: 16px;
+      cursor: pointer; text-align: center; transition: var(--transition); font-weight: 700;
+    }
+    .radio-card input { display: none; }
+    .radio-card.selected { border-color: var(--primary); background: #eef2ff; color: var(--primary); }
+
+    .form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; flex-wrap: wrap; gap: 12px; }
+    .share-fab {
+      width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--card-border);
+      background: #fff; font-size: 1.25rem; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; transition: var(--transition);
+    }
+    .share-fab:hover { border-color: var(--primary); background: #eef2ff; transform: scale(1.06); }
+
+    /* =========================================
+       4. 5秒攪拌動畫畫面
+       ========================================= */
+    .mixing-box { text-align: center; padding: 50px 20px; }
+    .spinner-card {
+      width: 190px; height: 230px; margin: 24px auto; border-radius: 20px;
+      background: linear-gradient(135deg, #eef2ff, #fdf2f8); border: 4px solid var(--primary);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px; box-shadow: var(--shadow-md); animation: wobble 0.6s infinite alternate ease-in-out;
+    }
+    @keyframes wobble {
+      0% { transform: rotate(-3deg) scale(0.98); }
+      100% { transform: rotate(3deg) scale(1.03); }
+    }
+    .spinner-card img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; margin-bottom: 12px; }
+    .progress-bar { width: 100%; max-width: 300px; height: 10px; background: #e2e8f0; border-radius: 999px; margin: 18px auto 0; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent-pink)); transition: width 0.1s linear; }
+
+    /* =========================================
+       5. 分頁式結果展示區（Day 1 / Day 2 / Day 3...）
+       ========================================= */
+    .day-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--card-border);
+    }
+    .day-tab {
+      padding: 8px 18px; border-radius: 999px; border: 2px solid var(--card-border);
+      background: #fff; font-weight: 800; font-size: 0.92rem; cursor: pointer; transition: var(--transition);
+    }
+    .day-tab.active {
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #fff; border-color: var(--primary);
+    }
+
+    .result-card {
+      background: #f8fafc; border: 1px solid var(--card-border);
+      border-radius: 20px; padding: 24px; text-align: center;
+    }
+    .char-img {
+      width: 150px; height: 150px; border-radius: 24px; object-fit: cover;
+      margin: 0 auto 14px; display: block; box-shadow: var(--shadow-sm); border: 4px solid #fff;
+    }
+    .tag-pill {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; background: #e0e7ff; color: var(--primary); margin-bottom: 8px;
+    }
+    .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+    .slider-controls { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 12px; }
+    .slide-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--card-border);
+      background: #fff; font-weight: 900; cursor: pointer;
+    }
+    .slide-btn:hover { background: #eef2ff; color: var(--primary); }
+
+    /* =========================================
+       6. 攪拌回顧（新增選取工具列、最愛置頂與刪除）
+       ========================================= */
+    .history-toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--card-border);
+    }
+    .select-all-label {
+      display: inline-flex; align-items: center; gap: 8px; font-weight: 700;
+      font-size: 0.92rem; cursor: pointer; color: var(--text-main);
+    }
+    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .record-checkbox {
+      width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0;
+    }
+
+    .record-list { display: flex; flex-direction: column; gap: 12px; }
+    .record-item {
+      background: #f8fafc; border: 1.5px solid var(--card-border); border-radius: 16px;
+      padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      transition: var(--transition);
+    }
+    .record-item.favorite {
+      background: #fff5f9;
+      border-color: #f9a8d4;
+    }
+    .record-left {
+      display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;
+    }
+    .record-meta h4 { font-size: 1.05rem; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .record-meta span { font-size: 0.85rem; color: var(--text-muted); }
+    .fav-heart { font-size: 1.05rem; line-height: 1; }
+
+    .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid var(--card-border); padding-bottom: 12px; }
+    .tab-btn { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--card-border); background: #fff; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .upload-box {
+      border: 2px dashed #94a3b8; border-radius: 16px; padding: 24px;
+      text-align: center; cursor: pointer; background: #f8fafc; transition: var(--transition);
+    }
+    .upload-box:hover { border-color: var(--primary); background: #eef2ff; }
+    .upload-preview { max-width: 100%; max-height: 280px; border-radius: 14px; margin-top: 12px; object-fit: contain; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 520px; border-radius: var(--radius-lg);
+      padding: 28px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md);
+    }
+    .modal-close {
+      position: absolute; top: 18px; right: 18px; width: 34px; height: 34px; border-radius: 50%;
+      border: none; background: #f1f5f9; font-size: 1.2rem; font-weight: 900; cursor: pointer;
+    }
+    .guide-block {
+      background: #f8fafc; border-radius: 14px; padding: 14px 16px;
+      margin-top: 12px; border-left: 4px solid var(--primary); text-align: left;
+    }
+    .guide-block h5 { font-size: 0.95rem; margin-bottom: 6px; color: var(--primary); }
+    .guide-block p { font-size: 0.92rem; line-height: 1.6; color: var(--text-main); }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #1e293b; color: #fff; padding: 12px 22px; border-radius: 999px;
+      font-weight: 700; font-size: 0.9rem; opacity: 0; transition: all 0.3s ease; z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .bento-grid, .form-grid, .pair-grid { grid-template-columns: 1fr; }
+      .bento-card.wide, .form-group.full { grid-column: span 1; flex-direction: column; align-items: flex-start; }
+      .bento-card.wide .bento-icon { margin-bottom: 14px; }
+      .record-item { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- 1. 封面 -->
+    <section id="view-cover" class="view active">
+      <div class="cover-box">
+        <div class="cover-badge">✨ 場次 Cosplay 隨機抽角救星</div>
+        <h1 class="cover-title">場次攪拌小幫手！<br>你的攪拌救星✨</h1>
+        <p class="cover-sub">支援多天數分頁展示、雙人獨立滑動、彩虹社團戰，還有分享與場照回顧。</p>
+        <button class="btn btn-primary btn-start" onclick="goToView('view-menu')">開始🌈🕒攪拌計畫！</button>
+      </div>
+    </section>
+
+    <!-- 2. 主選單 -->
+    <section id="view-menu" class="view">
+      <div class="topbar">
+        <div class="brand-mini" onclick="goToView('view-cover')">🌀 場次攪拌小幫手</div>
+        <button class="btn btn-outline" onclick="openHistoryView()">📖 攪拌回顧 <span id="history-count-badge"></span></button>
+      </div>
+      <div class="bento-grid">
+        <div class="bento-card" onclick="openSetup('solo')">
+          <div><div class="bento-icon bg-indigo">👤</div><h3>單人攪拌</h3><p>依天數產生 Day 1 / Day 2 分頁抽角，附配件與眼妝教學。</p></div>
+          <span class="bento-arrow">→</span>
+        </div>
+        <div class="bento-card" onclick="openSetup('pair')">
+          <div><div class="bento-icon bg-pink">👯</div><h3>雙人攪拌</h3><p>多天數分頁＋左右 A/B 各自獨立滑動，每天角色不重複。</p></div>
+          <span class="bento-arrow">→</span>
+        </div>
+        <div class="bento-card wide" onclick="openSetup('group')">
+          <div class="bento-icon bg-amber">🌈</div>
+          <div><h3>團戰攪拌</h3><p>多天數分頁抽出彩虹社團體，內建團服討論與介紹說明。</p></div>
+          <span class="bento-arrow">→</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 設定頁 -->
+    <section id="view-setup" class="view">
+      <div class="topbar">
+        <button class="btn btn-secondary" onclick="goToView('view-menu')">← 返回選單</button>
+        <button class="btn btn-outline" onclick="openHistoryView()">📖 攪拌回顧</button>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <h2 id="setup-title">單人攪拌設定</h2>
+          <span class="tag-pill">少一不可</span>
+        </div>
+        <form id="setup-form" onsubmit="handleStartMix(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="input-date">📅 輸入日期</label>
+              <input type="date" id="input-date" required />
+            </div>
+            <div class="form-group">
+              <label for="input-days">⏱️ 輸入攪拌總天數</label>
+              <input type="number" id="input-days" min="1" max="5" value="1" required />
+            </div>
+            <div class="form-group full">
+              <label for="input-event">🎪 輸入場次名稱</label>
+              <input type="text" id="input-event" placeholder="例如：CCF 動漫盛典、CWT、FF" required />
+            </div>
+            <div class="form-group full" id="category-group">
+              <label>🎯 選擇角色池（二選一）</label>
+              <div class="radio-cards">
+                <label class="radio-card" id="cat-vtuber" onclick="selectCategory('vtuber')">
+                  <input type="radio" name="category" value="vtuber" /> 🌈🕒 VTUBER (にじさんじ)
+                </label>
+                <label class="radio-card" id="cat-anime" onclick="selectCategory('anime')">
+                  <input type="radio" name="category" value="anime" /> ⚔️ 動漫角色 (巨人/鬼滅/刀劍等)
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">🎲 開始攪拌！</button>
+            <button type="button" class="share-fab" title="分享此場次設定" onclick="shareCurrentSetup()">📤</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. 5秒攪拌動畫 -->
+    <section id="view-mixing" class="view">
+      <div class="panel mixing-box">
+        <h2>🌀 正在為你瘋狂攪拌中...</h2>
+        <p style="color: var(--text-muted); margin-top: 6px;">正在依天數分配不重複角色與分頁...</p>
+        <div class="spinner-card">
+          <img id="spin-img" src="" alt="攪拌中" />
+          <strong id="spin-name">???</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="spin-progress"></div></div>
+        <p id="spin-timer-text" style="margin-top: 10px; font-weight: 700; color: var(--primary);">倒數 5 秒...</p>
+      </div>
+    </section>
+
+    <!-- 5. 分頁式結果展示 -->
+    <section id="view-result" class="view">
+      <div class="topbar">
+        <button class="btn btn-secondary" onclick="goToView('view-menu')">← 返回選單</button>
+        <span class="tag-pill" id="result-event-info"></span>
+      </div>
+      <div class="panel">
+        <div class="day-tabs" id="result-day-tabs"></div>
+        <div id="result-content"></div>
+        <div class="form-actions" style="justify-content: center; margin-top: 28px;">
+          <button class="btn btn-primary" id="btn-save-result" onclick="saveCurrentResult()">💾 儲存全部天數並返回選單</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 攪拌回顧（含選取、最愛置頂、刪除） -->
+    <section id="view-history" class="view">
+      <div class="topbar">
+        <button class="btn btn-secondary" onclick="goToView('view-menu')">← 返回選單</button>
+        <h2>📖 攪拌回顧紀錄</h2>
+      </div>
+      <div class="panel">
+        <div class="history-toolbar" id="history-toolbar" style="display: none;">
+          <label class="select-all-label">
+            <input type="checkbox" class="record-checkbox" id="select-all-checkbox" onchange="toggleSelectAll(this.checked)" />
+            <span>全選 (<span id="selected-count">0</span>)</span>
+          </label>
+          <div class="toolbar-actions">
+            <button class="btn btn-fav btn-sm" id="btn-toggle-fav" onclick="toggleFavoriteSelected()" disabled>❤️ 最愛 / 取消</button>
+            <button class="btn btn-danger btn-sm" id="btn-delete-selected" onclick="deleteSelectedRecords()" disabled>🗑️ 刪除所選</button>
+          </div>
+        </div>
+        <div class="record-list" id="history-list"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast">已複製連結！</div>
+
+  <script>
+    function makeAvatar(text, bg1, bg2) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'>
+        <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+          <stop offset='0%' stop-color='${bg1}'/><stop offset='100%' stop-color='${bg2}'/>
+        </linearGradient></defs>
+        <rect width='240' height='240' fill='url(%23g)'/>
+        <text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='44' font-weight='bold' fill='white'>${text}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const VTUBER_POOL = [
+      { name: "渡會雲雀", group: "VOLTACTION", img: makeAvatar("雲雀", "#6d28d9", "#c084fc"), accessories: "紫色挑染層次假髮、銀色耳骨夾、黑紫外套。", makeup: "眼頭微閃紫粉珠光，眼線微揚；下眼瞼掃藕紫。" },
+      { name: "Seraph Dazzlegarden", group: "VOLTACTION", img: makeAvatar("セラフ", "#be123c", "#fb7185"), accessories: "酒紅微捲短髮、黑緞帶頸鍊、學院風領結。", makeup: "暖酒紅大地色暈染眼尾，眉型微挑。" },
+      { name: "Mysta Rias", group: "Luxiem", img: makeAvatar("Mysta", "#b45309", "#fbbf24"), accessories: "狐狸耳貝雷帽、格紋偵探外套、橘棕假髮。", makeup: "微下垂無辜眼，暖橘棕加深下眼尾。" },
+      { name: "Ike Eveland", group: "Luxiem", img: makeAvatar("Ike", "#1d4ed8", "#60a5fa"), accessories: "半框眼鏡、藍白側分假髮、羽毛筆胸針。", makeup: "灰棕眼影打底，細長眼線與冷白底妝。" },
+      { name: "Shu Yamino", group: "Luxiem", img: makeAvatar("Shu", "#4338ca", "#a855f7"), accessories: "黑紫挑染長髮、咒術師耳飾、寬袖外套。", makeup: "下眼尾紫紅挑色，加強睫毛與冷調修容。" },
+      { name: "Vox Akuma", group: "Luxiem", img: makeAvatar("Vox", "#991b1b", "#ef4444"), accessories: "黑紅漸層長髮、黑色耳環、和風羽織。", makeup: "深紅眼影大範圍暈染，濃顏系魅惑眼線。" },
+      { name: "Luca Kaneshiro", group: "Luxiem", img: makeAvatar("Luca", "#ca8a04", "#fde047"), accessories: "金髮高馬尾、紫黑毛領外套、金色鍊條。", makeup: "暖金亮片點綴眼皮中央，俐落英氣眉。" },
+      { name: "不破湊", group: "にじさんじ JP", img: makeAvatar("不破湊", "#7e22ce", "#e879f9"), accessories: "銀白粉紫狼尾假髮、華麗耳夾、白紫西裝。", makeup: "眼頭與臥蠶強提亮，深棕細長下至眼線。" }
+    ];
+
+    const ANIME_POOL = [
+      { name: "艾連・葉卡", group: "進擊的巨人", img: makeAvatar("艾連", "#065f46", "#34d399"), accessories: "自由之翼披風、褐色中長假髮、皮帶扣。", makeup: "眉壓眼與深邃眼窩修容，眼尾平拉。" },
+      { name: "里維・阿卡曼", group: "進擊的巨人", img: makeAvatar("里維", "#334155", "#94a3b8"), accessories: "黑色中分短髮、白色領巾、調查兵團外套。", makeup: "三白眼畫法，冷灰陰影打造厭世感。" },
+      { name: "竈門炭治郎", group: "鬼滅之刃", img: makeAvatar("炭治郎", "#047857", "#10b981"), accessories: "黑綠格紋羽織、花札耳飾、額頭傷疤。", makeup: "圓亮眼型搭配暖紅棕，額頭暈染疤痕。" },
+      { name: "我妻善逸", group: "鬼滅之刃", img: makeAvatar("善逸", "#d97706", "#fcd34d"), accessories: "黃橘三角羽織、金橘短髮、日輪刀。", makeup: "垂眼畫法搭配暖黃橘眼影。" },
+      { name: "桐人", group: "刀劍神域", img: makeAvatar("桐人", "#0f172a", "#475569"), accessories: "黑色長版風衣、銀色扣帶、黑短髮。", makeup: "乾淨少年感底妝，大地色輕掃。" },
+      { name: "亞絲娜", group: "刀劍神域", img: makeAvatar("亞絲娜", "#b91c1c", "#fca5a5"), accessories: "紅白戰服、橘棕長髮、細劍道具。", makeup: "清透粉橘眼妝，纖長睫毛與眼下腮紅。" },
+      { name: "五條悟", group: "咒術迴戰", img: makeAvatar("五條悟", "#1e3a8a", "#38bdf8"), accessories: "白色豎立短髮、眼罩或墨鏡、高專制服。", makeup: "冰藍細閃與白色下睫毛提亮。" }
+    ];
+
+    const GROUP_POOL = [
+      { name: "Luxiem", img: makeAvatar("Luxiem", "#312e81", "#ec4899"), meta: "🌈🕒 EN組第四期｜共五人", desc: "可再討論攪拌半週年＆一週年或其他團服！" },
+      { name: "VOLTACTION", img: makeAvatar("VOLT", "#4c1d95", "#22d3ee"), meta: "🌈🕒 JP組四人男子團體｜共四人", desc: "可再討論半週年、一週年、私服或打歌服！" },
+      { name: "Noctyx", img: makeAvatar("Noctyx", "#0f172a", "#3b82f6"), meta: "🌈🕒 EN組第五期｜共五人", desc: "可討論初始賽博裝、週年服裝或街頭常服。" },
+      { name: "ROF-MAO", img: makeAvatar("ROF-MAO", "#1e40af", "#f59e0b"), meta: "🌈🕒 JP組人氣綜藝男團｜共四人", desc: "可再討論一週年、打歌服或西裝套裝。" }
+    ];
+
+    let currentMode = "solo", selectedCategory = "", currentSetup = null, currentResult = null;
+    let activeDayTab = 0, pairIndices = { a: 0, b: 0 }, tempUploadedDataUrl = null;
+    let selectedRecordKeys = new Set(); // 儲存目前被勾選的場次紀錄 groupKey
+    const STORAGE_KEY = "cosplay_mixer_history_v1";
+
+    window.addEventListener("DOMContentLoaded", () => { updateHistoryBadge(); checkUrlShareParam(); });
+
+    function goToView(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+    function escapeJsonForAttr(obj) { return JSON.stringify(obj).replace(/'/g, "&#39;").replace(/"/g, "&quot;"); }
+
+    function encodeSharePayload(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function decodeSharePayload(token) {
+      const norm = token.trim().replace(/ /g, "+").replace(/-/g, "+").replace(/_/g, "/");
+      const pad = norm + "=".repeat((4 - (norm.length % 4)) % 4);
+      const bytes = Uint8Array.from(atob(pad), c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+    async function triggerShare(title, text, payloadObj) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("share", encodeSharePayload(payloadObj));
+      const shareUrl = url.toString();
+      if (navigator.share) {
+        try { await navigator.share({ title, text: `${text}\n${shareUrl}`, url: shareUrl }); showToast("已開啟分享選單！"); return; }
+        catch (e) { if (e.name === "AbortError") return; }
+      }
+      try { await navigator.clipboard.writeText(shareUrl); showToast("已複製專屬分享連結！"); }
+      catch { prompt("請複製以下分享連結：", shareUrl); }
+    }
+    function shareCurrentSetup() {
+      const date = document.getElementById("input-date").value;
+      const eventName = document.getElementById("input-event").value.trim();
+      const days = Number(document.getElementById("input-days").value || 1);
+      if (!date || !eventName || !days) return showToast("請先填完日期、場次名稱與天數！");
+      if (currentMode !== "group" && !selectedCategory) return showToast("請先勾選 VTUBER 或動漫角色！");
+      triggerShare(`一起來攪拌！${eventName}`, `${eventName} / ${date}`, { type: "setup", mode: currentMode, date, event: eventName, days, category: selectedCategory });
+    }
+    function checkUrlShareParam() {
+      const raw = new URLSearchParams(window.location.search).get("share");
+      if (!raw) return;
+      try {
+        const data = decodeSharePayload(raw);
+        if (data.type === "setup") openSetup(data.mode || "solo", data);
+        else if (data.type === "review" && data.record) openSharedReviewModal(data.record);
+      } catch { showToast("分享連結格式無效或已過期"); }
+    }
+
+    function openSetup(mode, prefill = null) {
+      currentMode = mode; selectedCategory = "";
+      document.getElementById("cat-vtuber").classList.remove("selected");
+      document.getElementById("cat-anime").classList.remove("selected");
+      const map = { solo: "👤 單人攪拌設定", pair: "👯 雙人攪拌設定", group: "🌈 團戰攪拌設定" };
+      document.getElementById("setup-title").textContent = map[mode];
+      document.getElementById("category-group").style.display = mode === "group" ? "none" : "flex";
+      if (prefill) {
+        document.getElementById("input-date").value = prefill.date || "";
+        document.getElementById("input-event").value = prefill.event || "";
+        document.getElementById("input-days").value = prefill.days || 1;
+        if (prefill.category) selectCategory(prefill.category);
+        showToast("已載入分享設定，按開始攪拌即可✨");
+      } else {
+        document.getElementById("setup-form").reset();
+        document.getElementById("input-days").value = 1;
+      }
+      goToView("view-setup");
+    }
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.getElementById("cat-vtuber").classList.toggle("selected", cat === "vtuber");
+      document.getElementById("cat-anime").classList.toggle("selected", cat === "anime");
+    }
+
+    function handleStartMix(e) {
+      e.preventDefault();
+      const date = document.getElementById("input-date").value;
+      const eventName = document.getElementById("input-event").value.trim();
+      const days = Math.max(1, Math.min(5, Number(document.getElementById("input-days").value)));
+      if (!date || !eventName || !days) return showToast("少一不可！");
+      if (currentMode !== "group" && !selectedCategory) return showToast("請先二選一勾選分類！");
+      currentSetup = { mode: currentMode, date, event: eventName, days, category: selectedCategory };
+      startFiveSecondAnimation();
+    }
+
+    function startFiveSecondAnimation() {
+      goToView("view-mixing");
+      const pool = currentSetup.mode === "group" ? GROUP_POOL : (currentSetup.category === "vtuber" ? VTUBER_POOL : ANIME_POOL);
+      const spinImg = document.getElementById("spin-img"), spinName = document.getElementById("spin-name");
+      const fill = document.getElementById("spin-progress"), timer = document.getElementById("spin-timer-text");
+      const totalMs = 5000, start = Date.now();
+
+      const iv = setInterval(() => {
+        const el = Date.now() - start;
+        fill.style.width = `${Math.min(100, (el / totalMs) * 100)}%`;
+        timer.textContent = `倒數 ${Math.max(0, Math.ceil((totalMs - el) / 1000))} 秒...`;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        spinImg.src = pick.img; spinName.textContent = pick.name;
+        if (el >= totalMs) { clearInterval(iv); finalizeMixResult(pool); }
+      }, 120);
+    }
+
+    function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+    function finalizeMixResult(pool) {
+      const days = currentSetup.days;
+      activeDayTab = 0;
+      pairIndices = { a: 0, b: 0 };
+
+      if (currentSetup.mode === "solo") {
+        const picks = Array.from({ length: days }, (_, i) => shuffle(pool)[i % pool.length]);
+        currentResult = { ...currentSetup, dayPages: picks.map(char => ({ type: "solo", char })) };
+      } else if (currentSetup.mode === "pair") {
+        const sA = shuffle(pool), sB = shuffle(pool);
+        currentResult = {
+          ...currentSetup,
+          dayPages: Array.from({ length: days }, (_, i) => ({
+            type: "pair",
+            a: sA[i % sA.length],
+            b: sB[i % sB.length]
+          }))
+        };
+      } else {
+        const picks = Array.from({ length: days }, (_, i) => shuffle(pool)[i % pool.length]);
+        currentResult = { ...currentSetup, dayPages: picks.map(group => ({ type: "group", group })) };
+      }
+
+      renderDayTabs();
+      renderActiveDayPage();
+      goToView("view-result");
+    }
+
+    function renderDayTabs() {
+      document.getElementById("result-event-info").textContent =
+        `${currentResult.event} ｜ ${currentResult.date}（共 ${currentResult.days} 天）`;
+      const tabsEl = document.getElementById("result-day-tabs");
+      tabsEl.innerHTML = currentResult.dayPages.map((_, i) => `
+        <button class="day-tab ${i === activeDayTab ? "active" : ""}" onclick="switchDayTab(${i})">
+          Day ${i + 1}
+        </button>
+      `).join("");
+    }
+
+    function switchDayTab(idx) {
+      activeDayTab = idx;
+      renderDayTabs();
+      renderActiveDayPage();
+    }
+
+    function renderActiveDayPage() {
+      const page = currentResult.dayPages[activeDayTab];
+      const container = document.getElementById("result-content");
+
+      if (page.type === "solo") {
+        const c = page.char;
+        container.innerHTML = `
+          <div class="result-card">
+            <span class="tag-pill">Day ${activeDayTab + 1} ・ ${c.group}</span>
+            <img class="char-img" src="${c.img}" alt="${c.name}">
+            <h2 style="font-size:1.8rem; margin-bottom:14px;">${c.name}</h2>
+            <button class="btn btn-outline" data-char='${escapeJsonForAttr(c)}' onclick="openHowToMixModal(JSON.parse(this.dataset.char))">
+              ✨ 如何攪拌？（配件與眼妝教學）
+            </button>
+          </div>
+        `;
+      } else if (page.type === "pair") {
+        const allA = currentResult.dayPages.map(p => p.a);
+        const allB = currentResult.dayPages.map(p => p.b);
+        const cA = allA[pairIndices.a % allA.length];
+        const cB = allB[pairIndices.b % allB.length];
+
+        container.innerHTML = `
+          <p style="text-align:center; color:var(--text-muted); margin-bottom:10px;">
+            目前在 <strong>Day ${activeDayTab + 1}</strong> 分頁；左右兩邊也可各自獨立切換不同天角色👇
+          </p>
+          <div class="pair-grid">
+            <div class="result-card">
+              <span class="tag-pill">A 搭檔 ・ 第 ${pairIndices.a + 1} / ${allA.length} 天</span>
+              <img class="char-img" style="width:130px;height:130px;" src="${cA.img}" alt="${cA.name}">
+              <h3 style="margin-bottom:8px;">${cA.name}</h3>
+              <button class="btn btn-outline" style="padding:8px 14px; font-size:0.85rem;" data-char='${escapeJsonForAttr(cA)}' onclick="openHowToMixModal(JSON.parse(this.dataset.char))">如何攪拌？</button>
+              ${allA.length > 1 ? `<div class="slider-controls"><button class="slide-btn" onclick="slidePair('a',-1)">‹</button><span style="font-size:0.85rem;font-weight:700;">${pairIndices.a + 1} / ${allA.length}</span><button class="slide-btn" onclick="slidePair('a',1)">›</button></div>` : ""}
+            </div>
+            <div class="result-card">
+              <span class="tag-pill">B 搭檔 ・ 第 ${pairIndices.b + 1} / ${allB.length} 天</span>
+              <img class="char-img" style="width:130px;height:130px;" src="${cB.img}" alt="${cB.name}">
+              <h3 style="margin-bottom:8px;">${cB.name}</h3>
+              <button class="btn btn-outline" style="padding:8px 14px; font-size:0.85rem;" data-char='${escapeJsonForAttr(cB)}' onclick="openHowToMixModal(JSON.parse(this.dataset.char))">如何攪拌？</button>
+              ${allB.length > 1 ? `<div class="slider-controls"><button class="slide-btn" onclick="slidePair('b',-1)">‹</button><span style="font-size:0.85rem;font-weight:700;">${pairIndices.b + 1} / ${allB.length}</span><button class="slide-btn" onclick="slidePair('b',1)">›</button></div>` : ""}
+            </div>
+          </div>
+        `;
+      } else {
+        const g = page.group;
+        container.innerHTML = `
+          <div class="result-card">
+            <span class="tag-pill">Day ${activeDayTab + 1} ・ 彩虹社團體</span>
+            <img class="char-img" src="${g.img}" alt="${g.name}">
+            <h2 style="font-size:2rem; margin-bottom:14px;">${g.name}</h2>
+            <button class="btn btn-outline" data-group='${escapeJsonForAttr(g)}' onclick="openGroupInfoModal(JSON.parse(this.dataset.group))">📖 攪拌介紹說明</button>
+          </div>
+        `;
+      }
+    }
+
+    function slidePair(side, delta) {
+      const len = currentResult.dayPages.length;
+      pairIndices[side] = (pairIndices[side] + delta + len) % len;
+      renderActiveDayPage();
+    }
+
+    function openModal(html) { document.getElementById("modal-body").innerHTML = html; document.getElementById("modal-backdrop").classList.add("open"); }
+    function closeModal() { document.getElementById("modal-backdrop").classList.remove("open"); }
+    function openHowToMixModal(c) {
+      openModal(`<span class="tag-pill">${c.group}</span><h2>如何攪拌：${c.name}</h2><div class="guide-block"><h5>🎒 配件</h5><p>${c.accessories}</p></div><div class="guide-block" style="border-left-color:var(--accent-pink);"><h5 style="color:var(--accent-pink);">💄 眼妝</h5><p>${c.makeup}</p></div>`);
+    }
+    function openGroupInfoModal(g) {
+      openModal(`<h2>${g.name}</h2><p style="font-weight:700;color:var(--primary);margin:8px 0;">${g.meta}</p><div class="guide-block"><h5>✨ 團服討論</h5><p>${g.desc}</p></div>`);
+    }
+
+    /* ==========================================================
+       攪拌回顧：存取、最愛置頂排序、勾選批次操作
+       ========================================================== */
+    function getRecords() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
+    function saveRecords(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); updateHistoryBadge(); }
+    function updateHistoryBadge() { const n = getRecords().length; document.getElementById("history-count-badge").textContent = n ? `(${n})` : ""; }
+    function getModeLabel(m) { return m === "solo" ? "單人攪拌" : (m === "pair" ? "雙人攪拌" : "團戰攪拌"); }
+
+    function buildSummaryText(res) {
+      return res.dayPages.map((p, i) => {
+        if (p.type === "solo") return `D${i + 1}:${p.char.name}`;
+        if (p.type === "pair") return `D${i + 1}(A:${p.a.name}/B:${p.b.name})`;
+        return `D${i + 1}:${p.group.name}`;
+      }).join("、");
+    }
+
+    function saveCurrentResult() {
+      const records = getRecords(), groupKey = `${currentResult.event}__${currentResult.date}`;
+      const entry = {
+        id: "rec_" + Date.now(), mode: currentResult.mode, modeLabel: getModeLabel(currentResult.mode),
+        date: currentResult.date, event: currentResult.event, days: currentResult.days,
+        resultSummary: buildSummaryText(currentResult), photo: null
+      };
+      const ex = records.find(r => r.groupKey === groupKey);
+      if (ex) ex.entries.push(entry);
+      else records.unshift({ groupKey, event: currentResult.event, date: currentResult.date, isFavorite: false, entries: [entry] });
+      saveRecords(records);
+      showToast("已儲存全部天數到「攪拌回顧」✨");
+      goToView("view-menu");
+    }
+
+    function openHistoryView() {
+      selectedRecordKeys.clear();
+      renderHistoryList();
+      goToView("view-history");
+    }
+
+    function getSortedRecordsWithIndex() {
+      // 保留原始索引以便修改/刪除正確對應 localStorage 陣列，同時將最愛排到最上面
+      return getRecords()
+        .map((group, rawIdx) => ({ group, rawIdx }))
+        .sort((a, b) => Number(Boolean(b.group.isFavorite)) - Number(Boolean(a.group.isFavorite)));
+    }
+
+    function updateToolbarUI() {
+      const records = getRecords();
+      const toolbar = document.getElementById("history-toolbar");
+      toolbar.style.display = records.length ? "flex" : "none";
+
+      const count = selectedRecordKeys.size;
+      document.getElementById("selected-count").textContent = count;
+      document.getElementById("btn-toggle-fav").disabled = count === 0;
+      document.getElementById("btn-delete-selected").disabled = count === 0;
+
+      const selectAllBox = document.getElementById("select-all-checkbox");
+      selectAllBox.checked = records.length > 0 && count === records.length;
+    }
+
+    function toggleSelectRecord(groupKey, checked) {
+      if (checked) selectedRecordKeys.add(groupKey);
+      else selectedRecordKeys.delete(groupKey);
+      updateToolbarUI();
+    }
+
+    function toggleSelectAll(checked) {
+      const records = getRecords();
+      selectedRecordKeys.clear();
+      if (checked) records.forEach(r => selectedRecordKeys.add(r.groupKey));
+      renderHistoryList();
+    }
+
+    function toggleFavoriteSelected() {
+      if (!selectedRecordKeys.size) return;
+      const records = getRecords();
+      // 只要勾選的項目中有任何一筆尚未加入最愛，就全部設為最愛；若全部都已是最愛，則全部取消最愛
+      const selectedItems = records.filter(r => selectedRecordKeys.has(r.groupKey));
+      const shouldFav = selectedItems.some(r => !r.isFavorite);
+
+      records.forEach(r => {
+        if (selectedRecordKeys.has(r.groupKey)) r.isFavorite = shouldFav;
+      });
+      saveRecords(records);
+      selectedRecordKeys.clear();
+      renderHistoryList();
+      showToast(shouldFav ? "已加入最愛並置頂！❤️" : "已取消最愛標示");
+    }
+
+    function deleteSelectedRecords() {
+      if (!selectedRecordKeys.size) return;
+      if (!confirm(`確定要刪除選取的 ${selectedRecordKeys.size} 筆攪拌紀錄嗎？`)) return;
+      const remaining = getRecords().filter(r => !selectedRecordKeys.has(r.groupKey));
+      saveRecords(remaining);
+      selectedRecordKeys.clear();
+      renderHistoryList();
+      showToast("已刪除所選紀錄");
+    }
+
+    function renderHistoryList() {
+      const sorted = getSortedRecordsWithIndex();
+      const el = document.getElementById("history-list");
+
+      if (!sorted.length) {
+        el.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);">目前還沒有攪拌紀錄喔！</div>`;
+        updateToolbarUI();
+        return;
+      }
+
+      el.innerHTML = sorted.map(({ group: g, rawIdx }) => {
+        const hasPhoto = g.entries.some(e => Boolean(e.photo));
+        const isFav = Boolean(g.isFavorite);
+        const isChecked = selectedRecordKeys.has(g.groupKey);
+        return `
+          <div class="record-item ${isFav ? "favorite" : ""}">
+            <div class="record-left">
+              <input type="checkbox" class="record-checkbox" ${isChecked ? "checked" : ""}
+                data-key="${g.groupKey.replace(/"/g, "&quot;")}"
+                onchange="toggleSelectRecord(this.dataset.key, this.checked)" />
+              <div class="record-meta">
+                <h4>
+                  ${isFav ? `<span class="fav-heart" title="最愛">❤️</span>` : ""}
+                  ${g.entries.map(e => e.modeLabel).join(" ＋ ")}
+                </h4>
+                <span>${g.event} ｜ ${g.date}</span>
+              </div>
+            </div>
+            <button class="btn ${hasPhoto ? "btn-primary" : "btn-outline"}" onclick="handleRecordClick(${rawIdx})">
+              ${hasPhoto ? "攪拌回顧" : "完成攪拌"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      updateToolbarUI();
+    }
+
+    function handleRecordClick(i) {
+      const g = getRecords()[i];
+      if (g.entries.some(e => Boolean(e.photo))) openReviewDetailModal(i, 0);
+      else openSubmitHomeworkModal(i, 0);
+    }
+    function openSubmitHomeworkModal(gi, ei) {
+      const g = getRecords()[gi], e = g.entries[ei]; tempUploadedDataUrl = null;
+      openModal(`<span class="tag-pill">交作業</span><h2>${e.modeLabel}｜${g.event}</h2><p style="color:var(--text-muted);margin:6px 0 14px;">${e.resultSummary}</p><div class="upload-box" onclick="document.getElementById('photo-input').click()"><p id="upload-hint">📷 點擊上傳一張照片</p><input type="file" id="photo-input" accept="image/*" style="display:none;" onchange="previewUploadedPhoto(event)" /><img id="upload-preview-img" class="upload-preview" style="display:none;" /></div><div class="form-actions" style="justify-content:flex-end;"><button class="btn btn-primary" onclick="confirmHomeworkUpload(${gi},${ei})">✅ 完成</button></div>`);
+    }
+    function previewUploadedPhoto(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { tempUploadedDataUrl = ev.target.result; const img = document.getElementById("upload-preview-img"); img.src = tempUploadedDataUrl; img.style.display = "block"; };
+      r.readAsDataURL(f);
+    }
+    function confirmHomeworkUpload(gi, ei) {
+      if (!tempUploadedDataUrl) return showToast("請先上傳照片！");
+      const rec = getRecords(); rec[gi].entries[ei].photo = tempUploadedDataUrl; saveRecords(rec);
+      tempUploadedDataUrl = null; closeModal(); renderHistoryList(); showToast("上傳完成！");
+    }
+    function openReviewDetailModal(gi, ai) {
+      const g = getRecords()[gi], e = g.entries[ai];
+      const tabs = g.entries.length > 1 ? `<div class="tab-bar">${g.entries.map((x, i) => `<button class="tab-btn ${i === ai ? "active" : ""}" onclick="openReviewDetailModal(${gi},${i})">${x.modeLabel}</button>`).join("")}</div>` : "";
+      const payload = { event: g.event, date: g.date, entry: e };
+      openModal(`${tabs}<span class="tag-pill">${e.modeLabel}</span><h2>${g.isFavorite ? "❤️ " : ""}${g.event}</h2><p style="color:var(--text-muted);margin:6px 0;">📅 ${g.date}</p><p style="margin-bottom:14px;">🎭 ${e.resultSummary}</p>${e.photo ? `<img src="${e.photo}" style="width:100%;max-height:300px;object-fit:cover;border-radius:16px;" />` : ""}<div class="form-actions"><button class="btn btn-outline" onclick="openSubmitHomeworkModal(${gi},${ai})">📷 ${e.photo ? "更換照片" : "補交照片"}</button><button class="share-fab" data-payload='${escapeJsonForAttr(payload)}' onclick="shareReviewRecord(JSON.parse(this.dataset.payload))">📤</button></div>`);
+    }
+    function shareReviewRecord(payload) {
+      const safe = { ...payload.entry }; if (safe.photo && safe.photo.length > 3500) safe.photo = null;
+      triggerShare(`攪拌回顧｜${payload.event}`, `${payload.event}（${payload.date}）`, { type: "review", record: { event: payload.event, date: payload.date, entry: safe } });
+    }
+    function openSharedReviewModal(rec) {
+      openModal(`<span class="tag-pill">📩 朋友分享的回顧</span><h2>${rec.entry.modeLabel}｜${rec.event}</h2><p style="margin:10px 0;">🎭 ${rec.entry.resultSummary}</p><button class="btn btn-primary" style="width:100%;" data-record='${escapeJsonForAttr(rec)}' onclick="saveSharedReview(JSON.parse(this.dataset.record))">💾 儲存並自動歸類</button>`);
+    }
+    function saveSharedReview(rec) {
+      const records = getRecords(), key = `${rec.event}__${rec.date}`, ex = records.find(r => r.groupKey === key);
+      const item = { ...rec.entry, id: "rec_shared_" + Date.now() };
+      if (ex) ex.entries.push(item); else records.unshift({ groupKey: key, event: rec.event, date: rec.date, isFavorite: false, entries: [item] });
+      saveRecords(records); closeModal(); openHistoryView(); showToast("已儲存並自動歸類！");
+    }
+  </script>
+</body>
+</html>
