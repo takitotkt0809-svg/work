@@ -228,13 +228,6 @@
       display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;
     }
 
-    .upload-box {
-      border: 2px dashed #94a3b8; border-radius: 16px; padding: 20px;
-      text-align: center; cursor: pointer; background: #f8fafc; transition: var(--transition);
-    }
-    .upload-box:hover { border-color: var(--primary); background: #eef2ff; }
-    .upload-preview { max-width: 100%; max-height: 260px; border-radius: 14px; margin-top: 12px; object-fit: contain; }
-
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px);
       display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
@@ -278,7 +271,7 @@
       <div class="cover-box">
         <div class="cover-badge">✨ 場次 Cosplay 隨機抽角救星</div>
         <h1 class="cover-title">場次攪拌小幫手！<br>你的攪拌救星✨</h1>
-        <p class="cover-sub">同場次同日期自動歸類｜逐日上傳場照｜分享同步照片與再編輯</p>
+        <p class="cover-sub">原圖零壓縮儲存｜系統原生面板分享原圖＋連結｜同場次同日期自動歸類</p>
         <button class="btn btn-primary btn-start" onclick="goToView('view-menu')">開始🌈🕒攪拌計畫！</button>
       </div>
     </section>
@@ -470,13 +463,91 @@
       { name: "さんばか", img: makeAvatar("さんばか", "#0284c7", "#c084fc"), meta: "🌈🕒 JP組三人女子組合｜共三人", desc: "可討論制服、三週年或幻想風團服！" }
     ];
 
+    /* ==========================================================
+       IndexedDB 原圖儲存（不限制照片大小與像素畫質）
+       ========================================================== */
+    const DB_NAME = "cosplay_mixer_db_v1";
+    const STORE_NAME = "records";
+    let recordsCache = [];
+    let photoObjectUrls = new Map(); // id -> objectURL for preview
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "groupKey" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadAllRecordsFromDB() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => {
+          const list = req.result || [];
+          list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          resolve(list);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function putGroupToDB(group) {
+      group.updatedAt = Date.now();
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(group);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteGroupsFromDB(keys) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        keys.forEach(k => store.delete(k));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function getPhotoUrl(cacheKey, blob) {
+      if (!blob) return null;
+      if (photoObjectUrls.has(cacheKey)) return photoObjectUrls.get(cacheKey);
+      const url = URL.createObjectURL(blob);
+      photoObjectUrls.set(cacheKey, url);
+      return url;
+    }
+
+    function revokePhotoUrl(cacheKey) {
+      const url = photoObjectUrls.get(cacheKey);
+      if (url) {
+        URL.revokeObjectURL(url);
+        photoObjectUrls.delete(cacheKey);
+      }
+    }
+
     let currentMode = "solo", selectedCategory = "", currentSetup = null, currentResult = null;
     let activeDayTab = 0, pairIndices = { a: 0, b: 0 };
     let selectedRecordKeys = new Set();
-    let draftPhotosByDay = {}; // 交作業暫存：{ 0: dataUrl, 1: dataUrl }
-    const STORAGE_KEY = "cosplay_mixer_history_v2";
+    let draftPhotosByDay = {}; // { 0: File/Blob }
+    let currentUploadDay = 0;
 
-    window.addEventListener("DOMContentLoaded", () => { updateHistoryBadge(); checkUrlShareParam(); });
+    window.addEventListener("DOMContentLoaded", async () => {
+      recordsCache = await loadAllRecordsFromDB();
+      updateHistoryBadge();
+      checkUrlShareParam();
+    });
 
     function goToView(id) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -502,44 +573,39 @@
       return JSON.parse(new TextDecoder().decode(bytes));
     }
 
-    // 壓縮上傳圖片，讓分享連結能帶走實際照片
-    function compressImageDataUrl(dataUrl, maxSide = 420, quality = 0.65) {
-      return new Promise(resolve => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", quality));
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-      });
-    }
-
-    async function triggerShare(title, text, payloadObj) {
+    function buildShareUrl(payloadObj) {
       const url = new URL(window.location.href);
       url.searchParams.set("share", encodeSharePayload(payloadObj));
-      const shareUrl = url.toString();
+      return url.toString();
+    }
 
-      if (shareUrl.length > 28000) {
-        showToast("照片較大，已改為下載可分享回顧檔（JSON）傳給對方！");
-        const blob = new Blob([JSON.stringify(payloadObj)], { type: "application/json" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `攪拌回顧_${payloadObj.record?.event || "share"}.json`;
-        a.click();
-        return;
-      }
-
+    async function shareViaSystemPanel(title, text, shareUrl, files = []) {
       if (navigator.share) {
-        try { await navigator.share({ title, text: `${text}\n${shareUrl}`, url: shareUrl }); showToast("已開啟分享選單！"); return; }
-        catch (e) { if (e.name === "AbortError") return; }
+        if (files.length && navigator.canShare && navigator.canShare({ files })) {
+          try {
+            await navigator.share({ title, text, url: shareUrl, files });
+            showToast("已開啟系統分享面板（附原圖）！");
+            return;
+          } catch (err) {
+            if (err.name === "AbortError") return;
+          }
+        }
+        try {
+          await navigator.share({ title, text, url: shareUrl });
+          showToast("已開啟系統分享面板！");
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
+          showToast("無法開啟系統分享面板，請改用 HTTPS 網址測試");
+          return;
+        }
       }
-      try { await navigator.clipboard.writeText(shareUrl); showToast("已複製含照片的分享連結！"); }
-      catch { prompt("請複製以下分享連結：", shareUrl); }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("此裝置無系統分享面板，已複製連結");
+      } catch {
+        prompt("請複製以下分享連結：", shareUrl);
+      }
     }
 
     function shareCurrentSetup() {
@@ -548,7 +614,8 @@
       const days = Number(document.getElementById("input-days").value || 1);
       if (!date || !eventName || !days) return showToast("請先填完日期、場次名稱與天數！");
       if (currentMode !== "group" && !selectedCategory) return showToast("請先勾選 VTUBER 或動漫角色！");
-      triggerShare(`一起來攪拌！${eventName}`, `${eventName} / ${date}`, { type: "setup", mode: currentMode, date, event: eventName, days, category: selectedCategory });
+      const payload = { type: "setup", mode: currentMode, date, event: eventName, days, category: selectedCategory };
+      shareViaSystemPanel(`一起來攪拌！${eventName}`, `${eventName} / ${date}`, buildShareUrl(payload));
     }
 
     function checkUrlShareParam() {
@@ -669,73 +736,85 @@
     function openHowToMixModal(c) { openModal(`<span class="tag-pill">${c.group}</span><h2>如何攪拌：${c.name}</h2><div class="guide-block"><h5>🎒 配件</h5><p>${c.accessories}</p></div><div class="guide-block" style="border-left-color:var(--accent-pink);"><h5 style="color:var(--accent-pink);">💄 眼妝</h5><p>${c.makeup}</p></div>`); }
     function openGroupInfoModal(g) { openModal(`<h2>${g.name}</h2><p style="font-weight:700;color:var(--primary);margin:8px 0;">${g.meta}</p><div class="guide-block"><h5>✨ 團服討論</h5><p>${g.desc}</p></div>`); }
 
-    function getRecords() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
-    function saveRecords(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); updateHistoryBadge(); }
-    function updateHistoryBadge() { const n = getRecords().length; document.getElementById("history-count-badge").textContent = n ? `(${n})` : ""; }
+    function updateHistoryBadge() { const n = recordsCache.length; document.getElementById("history-count-badge").textContent = n ? `(${n})` : ""; }
     function getModeLabel(m) { return m === "solo" ? "單人攪拌" : (m === "pair" ? "雙人攪拌" : "團戰攪拌"); }
 
     function buildSummaryText(res) {
       return res.dayPages.map((p, i) => p.type === "solo" ? `D${i + 1}:${p.char.name}` : (p.type === "pair" ? `D${i + 1}(A:${p.a.name}/B:${p.b.name})` : `D${i + 1}:${p.group.name}`)).join("、");
     }
 
-    function saveCurrentResult() {
-      const records = getRecords();
-      // 只要日期與場次名相同就歸類一起（不因天數不同分開）
-      const groupKey = `${currentResult.event.trim()}__${currentResult.date}`;
+    async function saveCurrentResult() {
+      const eventClean = currentResult.event.trim();
+      const groupKey = `${eventClean}__${currentResult.date}`;
       const entry = {
         id: "rec_" + Date.now(),
         author: "我",
         mode: currentResult.mode,
         modeLabel: getModeLabel(currentResult.mode),
         date: currentResult.date,
-        event: currentResult.event.trim(),
+        event: eventClean,
         days: currentResult.days,
         resultSummary: buildSummaryText(currentResult),
-        photosByDay: {} // { 0: dataUrl, 1: dataUrl }
+        photosByDay: {}
       };
-      const ex = records.find(r => r.groupKey === groupKey);
-      if (ex) ex.entries.push(entry);
-      else records.unshift({ groupKey, event: entry.event, date: entry.date, isFavorite: false, entries: [entry] });
-      saveRecords(records);
+      let group = recordsCache.find(r => r.groupKey === groupKey);
+      if (group) group.entries.push(entry);
+      else {
+        group = { groupKey, event: eventClean, date: currentResult.date, isFavorite: false, entries: [entry] };
+        recordsCache.unshift(group);
+      }
+      await putGroupToDB(group);
+      updateHistoryBadge();
       showToast("已儲存並依「場次＋日期」自動歸類✨");
       goToView("view-menu");
     }
 
-    function hasAnyPhotoInEntry(entry) {
-      return Object.values(entry.photosByDay || {}).some(Boolean);
+    function hasAnyPhotoInEntry(entry) { return Object.values(entry.photosByDay || {}).some(Boolean); }
+
+    async function openHistoryView() {
+      recordsCache = await loadAllRecordsFromDB();
+      selectedRecordKeys.clear();
+      renderHistoryList();
+      goToView("view-history");
     }
 
-    function openHistoryView() { selectedRecordKeys.clear(); renderHistoryList(); goToView("view-history"); }
     function getSortedRecordsWithIndex() {
-      return getRecords().map((group, rawIdx) => ({ group, rawIdx }))
+      return recordsCache.map((group, rawIdx) => ({ group, rawIdx }))
         .sort((a, b) => Number(Boolean(b.group.isFavorite)) - Number(Boolean(a.group.isFavorite)));
     }
+
     function updateToolbarUI() {
-      const records = getRecords();
-      document.getElementById("history-toolbar").style.display = records.length ? "flex" : "none";
+      document.getElementById("history-toolbar").style.display = recordsCache.length ? "flex" : "none";
       const count = selectedRecordKeys.size;
       document.getElementById("selected-count").textContent = count;
       document.getElementById("btn-toggle-fav").disabled = count === 0;
       document.getElementById("btn-delete-selected").disabled = count === 0;
-      document.getElementById("select-all-checkbox").checked = records.length > 0 && count === records.length;
+      document.getElementById("select-all-checkbox").checked = recordsCache.length > 0 && count === recordsCache.length;
     }
     function toggleSelectRecord(key, checked) { if (checked) selectedRecordKeys.add(key); else selectedRecordKeys.delete(key); updateToolbarUI(); }
     function toggleSelectAll(checked) {
       selectedRecordKeys.clear();
-      if (checked) getRecords().forEach(r => selectedRecordKeys.add(r.groupKey));
+      if (checked) recordsCache.forEach(r => selectedRecordKeys.add(r.groupKey));
       renderHistoryList();
     }
-    function toggleFavoriteSelected() {
-      const records = getRecords();
-      const shouldFav = records.filter(r => selectedRecordKeys.has(r.groupKey)).some(r => !r.isFavorite);
-      records.forEach(r => { if (selectedRecordKeys.has(r.groupKey)) r.isFavorite = shouldFav; });
-      saveRecords(records); selectedRecordKeys.clear(); renderHistoryList();
+    async function toggleFavoriteSelected() {
+      const shouldFav = recordsCache.filter(r => selectedRecordKeys.has(r.groupKey)).some(r => !r.isFavorite);
+      for (const r of recordsCache) {
+        if (selectedRecordKeys.has(r.groupKey)) {
+          r.isFavorite = shouldFav;
+          await putGroupToDB(r);
+        }
+      }
+      selectedRecordKeys.clear(); renderHistoryList();
       showToast(shouldFav ? "已加入最愛並置頂！❤️" : "已取消最愛標示");
     }
-    function deleteSelectedRecords() {
+    async function deleteSelectedRecords() {
       if (!confirm(`確定要刪除選取的 ${selectedRecordKeys.size} 筆攪拌紀錄嗎？`)) return;
-      saveRecords(getRecords().filter(r => !selectedRecordKeys.has(r.groupKey)));
-      selectedRecordKeys.clear(); renderHistoryList(); showToast("已刪除所選紀錄");
+      const keys = [...selectedRecordKeys];
+      await deleteGroupsFromDB(keys);
+      recordsCache = recordsCache.filter(r => !selectedRecordKeys.has(r.groupKey));
+      updateHistoryBadge(); selectedRecordKeys.clear(); renderHistoryList();
+      showToast("已刪除所選紀錄");
     }
 
     function renderHistoryList() {
@@ -764,35 +843,35 @@
     }
 
     function handleRecordClick(i) {
-      const g = getRecords()[i];
+      const g = recordsCache[i];
       if (g.entries.some(hasAnyPhotoInEntry)) openReviewDetailModal(i, 0);
       else openSubmitHomeworkModal(i, 0);
     }
 
-    // 逐日上傳／更換照片（支援 Day 1 ~ Day N）
     function openSubmitHomeworkModal(gi, ei) {
-      const g = getRecords()[gi], e = g.entries[ei];
+      const g = recordsCache[gi], e = g.entries[ei];
       draftPhotosByDay = { ...(e.photosByDay || {}) };
       const days = Math.max(1, Number(e.days || 1));
 
       const cardsHtml = Array.from({ length: days }, (_, d) => {
-        const photo = draftPhotosByDay[d];
+        const blob = draftPhotosByDay[d];
+        const url = getPhotoUrl(`draft_${e.id}_${d}`, blob);
         return `
           <div class="day-photo-card">
             <div style="font-weight:800;font-size:0.88rem;margin-bottom:6px;">Day ${d + 1}</div>
-            ${photo ? `<img id="draft-img-${d}" src="${photo}" />` : `<div id="draft-img-${d}" class="day-photo-placeholder">尚未上傳</div>`}
+            ${url ? `<img id="draft-img-${d}" src="${url}" />` : `<div id="draft-img-${d}" class="day-photo-placeholder">尚未上傳</div>`}
             <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="triggerDayPhotoUpload(${d})">
-              📷 ${photo ? "更換照片" : "上傳照片"}
+              📷 ${blob ? "更換原圖" : "上傳原圖"}
             </button>
           </div>
         `;
       }).join("");
 
       openModal(`
-        <span class="tag-pill">逐日交作業 / 編輯照片</span>
+        <span class="tag-pill">逐日交作業（不限制大小與畫質）</span>
         <h2>${e.modeLabel}｜${g.event}</h2>
         <p style="color:var(--text-muted);margin:6px 0 10px;">📅 ${g.date} ｜ ${e.resultSummary}</p>
-        <input type="file" id="day-photo-file" accept="image/*" style="display:none;" onchange="handleDayPhotoFile(event)" />
+        <input type="file" id="day-photo-file" accept="image/*" style="display:none;" onchange="handleDayPhotoFile(event, '${e.id}')" />
         <div class="day-photo-grid">${cardsHtml}</div>
         <div class="form-actions" style="justify-content:flex-end;">
           <button class="btn btn-primary" onclick="confirmDayPhotosUpload(${gi},${ei})">✅ 完成並儲存</button>
@@ -800,48 +879,38 @@
       `);
     }
 
-    let currentUploadDay = 0;
-    function triggerDayPhotoUpload(dayIdx) {
-      currentUploadDay = dayIdx;
-      document.getElementById("day-photo-file").click();
-    }
+    function triggerDayPhotoUpload(dayIdx) { currentUploadDay = dayIdx; document.getElementById("day-photo-file").click(); }
 
-    async function handleDayPhotoFile(ev) {
+    function handleDayPhotoFile(ev, entryId) {
       const file = ev.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async e => {
-        const compressed = await compressImageDataUrl(e.target.result, 420, 0.65);
-        draftPhotosByDay[currentUploadDay] = compressed;
-        openSubmitHomeworkModal_refreshPreview(currentUploadDay, compressed);
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function openSubmitHomeworkModal_refreshPreview(dayIdx, src) {
-      const el = document.getElementById(`draft-img-${dayIdx}`);
+      draftPhotosByDay[currentUploadDay] = file;
+      const cacheKey = `draft_${entryId}_${currentUploadDay}`;
+      revokePhotoUrl(cacheKey);
+      const url = getPhotoUrl(cacheKey, file);
+      const el = document.getElementById(`draft-img-${currentUploadDay}`);
       if (!el) return;
-      if (el.tagName === "IMG") el.src = src;
+      if (el.tagName === "IMG") el.src = url;
       else {
         const img = document.createElement("img");
-        img.id = `draft-img-${dayIdx}`;
-        img.src = src;
+        img.id = `draft-img-${currentUploadDay}`;
+        img.src = url;
         el.replaceWith(img);
       }
     }
 
-    function confirmDayPhotosUpload(gi, ei) {
-      const rec = getRecords();
-      rec[gi].entries[ei].photosByDay = { ...draftPhotosByDay };
-      saveRecords(rec);
+    async function confirmDayPhotosUpload(gi, ei) {
+      const g = recordsCache[gi];
+      g.entries[ei].photosByDay = { ...draftPhotosByDay };
+      Object.keys(photoObjectUrls).forEach(k => { if (k.startsWith("draft_")) revokePhotoUrl(k); });
+      await putGroupToDB(g);
       closeModal();
       renderHistoryList();
-      showToast("逐日照片已更新！重新分享會同步最新照片✨");
+      showToast("原圖已儲存！重新分享會帶出最新原圖✨");
     }
 
-    // 回顧詳情：同場次同日期多筆分頁切換＋逐日照片展示＋補交/更換＋分享
     function openReviewDetailModal(gi, ai) {
-      const g = getRecords()[gi], e = g.entries[ai];
+      const g = recordsCache[gi], e = g.entries[ai];
       const days = Math.max(1, Number(e.days || 1));
 
       const tabs = g.entries.length > 1
@@ -849,16 +918,15 @@
         : "";
 
       const photosHtml = Array.from({ length: days }, (_, d) => {
-        const p = (e.photosByDay || {})[d];
+        const blob = (e.photosByDay || {})[d];
+        const url = getPhotoUrl(`view_${e.id}_${d}`, blob);
         return `
           <div class="day-photo-card">
             <div style="font-weight:800;font-size:0.88rem;margin-bottom:6px;">Day ${d + 1}</div>
-            ${p ? `<img src="${p}" />` : `<div class="day-photo-placeholder">此日尚無照片</div>`}
+            ${url ? `<img src="${url}" />` : `<div class="day-photo-placeholder">此日尚無照片</div>`}
           </div>
         `;
       }).join("");
-
-      const payload = { event: g.event, date: g.date, entry: e };
 
       openModal(`
         ${tabs}
@@ -868,32 +936,52 @@
         <p style="margin-bottom:10px;">🎭 ${e.resultSummary}</p>
         <div class="day-photo-grid">${photosHtml}</div>
         <div class="form-actions">
-          <button class="btn btn-outline" onclick="openSubmitHomeworkModal(${gi},${ai})">📷 上傳 / 更換各日照片</button>
-          <button class="share-fab" title="分享最新回顧（含照片）" data-payload='${escapeJsonForAttr(payload)}' onclick="shareReviewRecord(JSON.parse(this.dataset.payload))">📤</button>
+          <button class="btn btn-outline" onclick="openSubmitHomeworkModal(${gi},${ai})">📷 上傳 / 更換各日原圖</button>
+          <button class="share-fab" title="透過系統面板分享連結與原圖" onclick="shareReviewRecord(${gi},${ai})">📤</button>
         </div>
       `);
     }
 
-    function shareReviewRecord(payload) {
-      // 直接讀取目前最新儲存的 entry，確保更改照片後重新分享一定一致
-      const records = getRecords();
-      const groupKey = `${payload.event.trim()}__${payload.date}`;
-      const latestGroup = records.find(r => r.groupKey === groupKey);
-      const latestEntry = latestGroup?.entries.find(x => x.id === payload.entry.id) || payload.entry;
+    async function shareReviewRecord(gi, ai) {
+      const g = recordsCache[gi], e = g.entries[ai];
+      const sharePayload = {
+        type: "review",
+        record: {
+          event: g.event,
+          date: g.date,
+          entry: {
+            id: e.id,
+            author: e.author || "我",
+            mode: e.mode,
+            modeLabel: e.modeLabel,
+            date: e.date,
+            event: g.event,
+            days: e.days,
+            resultSummary: e.resultSummary
+          }
+        }
+      };
 
-      triggerShare(
-        `攪拌回顧｜${payload.event}`,
-        `${payload.event}（${payload.date}）的 ${latestEntry.modeLabel} 回顧，點開看照片並補上你的場照！`,
-        { type: "review", record: { event: payload.event, date: payload.date, entry: latestEntry } }
+      const files = Object.entries(e.photosByDay || {})
+        .filter(([, blob]) => blob instanceof Blob)
+        .map(([day, blob], idx) => {
+          const ext = (blob.type && blob.type.split("/")[1]) || "jpg";
+          return new File([blob], `${g.event}_Day${Number(day) + 1}_${idx + 1}.${ext}`, { type: blob.type || "image/jpeg" });
+        });
+
+      await shareViaSystemPanel(
+        `攪拌回顧｜${g.event}`,
+        `${g.event}（${g.date}）的 ${e.modeLabel} 回顧，點開連結可自動歸類並補傳你的原圖！`,
+        buildShareUrl(sharePayload),
+        files
       );
     }
 
     function openSharedReviewModal(rec) {
       const days = Math.max(1, Number(rec.entry.days || 1));
-      const photosHtml = Array.from({ length: days }, (_, d) => {
-        const p = (rec.entry.photosByDay || {})[d];
-        return `<div class="day-photo-card"><div style="font-weight:800;font-size:0.88rem;margin-bottom:6px;">Day ${d + 1}</div>${p ? `<img src="${p}" />` : `<div class="day-photo-placeholder">無照片</div>`}</div>`;
-      }).join("");
+      const photosHtml = Array.from({ length: days }, (_, d) =>
+        `<div class="day-photo-card"><div style="font-weight:800;font-size:0.88rem;margin-bottom:6px;">Day ${d + 1}</div><div class="day-photo-placeholder">儲存後可補傳原圖</div></div>`
+      ).join("");
 
       openModal(`
         <span class="tag-pill">📩 朋友分享的攪拌回顧</span>
@@ -902,30 +990,31 @@
         <p style="margin-bottom:10px;">🎭 ${rec.entry.resultSummary}</p>
         <div class="day-photo-grid">${photosHtml}</div>
         <button class="btn btn-primary" style="width:100%;" data-record='${escapeJsonForAttr(rec)}' onclick="saveSharedReview(JSON.parse(this.dataset.record))">
-          💾 儲存到我的回顧（依場次＋日期自動歸類，並可補傳我的照片）
+          💾 儲存到我的回顧（依場次＋日期自動歸類）
         </button>
       `);
     }
 
-    function saveSharedReview(rec) {
-      const records = getRecords();
+    async function saveSharedReview(rec) {
       const eventClean = rec.event.trim();
       const groupKey = `${eventClean}__${rec.date}`;
-      const existing = records.find(r => r.groupKey === groupKey);
       const item = {
         ...rec.entry,
         id: "rec_shared_" + Date.now(),
         author: "朋友分享",
-        photosByDay: { ...(rec.entry.photosByDay || {}) }
+        photosByDay: {}
       };
-
-      if (existing) existing.entries.push(item);
-      else records.unshift({ groupKey, event: eventClean, date: rec.date, isFavorite: false, entries: [item] });
-
-      saveRecords(records);
+      let group = recordsCache.find(r => r.groupKey === groupKey);
+      if (group) group.entries.push(item);
+      else {
+        group = { groupKey, event: eventClean, date: rec.date, isFavorite: false, entries: [item] };
+        recordsCache.unshift(group);
+      }
+      await putGroupToDB(group);
+      updateHistoryBadge();
       closeModal();
-      openHistoryView();
-      showToast("已儲存並自動歸類！點開即可補傳你的照片✨");
+      await openHistoryView();
+      showToast("已儲存並自動歸類！點開即可補傳你的原圖✨");
     }
   </script>
 </body>
