@@ -68,7 +68,6 @@
     .btn-danger:hover { background: #fee2e2; }
     .btn-sm { padding: 8px 14px; font-size: 0.88rem; }
 
-    /* 封面與便當盒主選單 */
     .cover-box {
       background: var(--card-bg); border-radius: var(--radius-lg); padding: 60px 30px;
       text-align: center; border: 1px solid var(--card-border); box-shadow: var(--shadow-md);
@@ -110,7 +109,6 @@
     .bento-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.4; }
     .bento-arrow { position: absolute; right: 24px; bottom: 24px; font-size: 1.2rem; font-weight: 900; color: var(--text-muted); }
 
-    /* 表單 */
     .panel {
       background: var(--card-bg); border-radius: var(--radius-lg); padding: 32px;
       border: 1px solid var(--card-border); box-shadow: var(--shadow-sm); position: relative;
@@ -145,7 +143,6 @@
     }
     .share-fab:hover { border-color: var(--primary); background: #eef2ff; transform: scale(1.06); }
 
-    /* 動畫 */
     .mixing-box { text-align: center; padding: 50px 20px; }
     .spinner-card {
       width: 190px; height: 230px; margin: 24px auto; border-radius: 20px;
@@ -161,7 +158,6 @@
     .progress-bar { width: 100%; max-width: 300px; height: 10px; background: #e2e8f0; border-radius: 999px; margin: 18px auto 0; overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent-pink)); transition: width 0.1s linear; }
 
-    /* 分頁式結果展示 */
     .day-tabs {
       display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
       padding-bottom: 12px; border-bottom: 1px solid var(--card-border);
@@ -195,7 +191,6 @@
     }
     .slide-btn:hover { background: #eef2ff; color: var(--primary); }
 
-    /* 回顧清單、選取工具列、最愛 */
     .history-toolbar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
       gap: 10px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--card-border);
@@ -219,16 +214,26 @@
     .record-meta span { font-size: 0.85rem; color: var(--text-muted); }
     .fav-heart { font-size: 1.05rem; line-height: 1; }
 
-    .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid var(--card-border); padding-bottom: 12px; }
-    .tab-btn { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--card-border); background: #fff; font-weight: 700; cursor: pointer; }
+    .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; }
+    .tab-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--card-border); background: #fff; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    .day-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 12px 0 18px; }
+    .day-photo-card {
+      background: #f8fafc; border: 1.5px solid var(--card-border); border-radius: 14px; padding: 10px; text-align: center;
+    }
+    .day-photo-card img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
+    .day-photo-placeholder {
+      width: 100%; height: 140px; border-radius: 10px; border: 2px dashed #cbd5e1;
+      display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;
+    }
+
     .upload-box {
-      border: 2px dashed #94a3b8; border-radius: 16px; padding: 24px;
+      border: 2px dashed #94a3b8; border-radius: 16px; padding: 20px;
       text-align: center; cursor: pointer; background: #f8fafc; transition: var(--transition);
     }
     .upload-box:hover { border-color: var(--primary); background: #eef2ff; }
-    .upload-preview { max-width: 100%; max-height: 280px; border-radius: 14px; margin-top: 12px; object-fit: contain; }
+    .upload-preview { max-width: 100%; max-height: 260px; border-radius: 14px; margin-top: 12px; object-fit: contain; }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px);
@@ -236,7 +241,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: #fff; width: 100%; max-width: 520px; border-radius: var(--radius-lg);
+      background: #fff; width: 100%; max-width: 580px; border-radius: var(--radius-lg);
       padding: 28px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md);
     }
     .modal-close {
@@ -269,17 +274,15 @@
 
   <div class="app-container">
 
-    <!-- 1. 封面 -->
     <section id="view-cover" class="view active">
       <div class="cover-box">
         <div class="cover-badge">✨ 場次 Cosplay 隨機抽角救星</div>
         <h1 class="cover-title">場次攪拌小幫手！<br>你的攪拌救星✨</h1>
-        <p class="cover-sub">嚴格防重複抽角｜彩虹社日文原文／漢字角色池｜當紅動漫｜多天數分頁展示</p>
+        <p class="cover-sub">同場次同日期自動歸類｜逐日上傳場照｜分享同步照片與再編輯</p>
         <button class="btn btn-primary btn-start" onclick="goToView('view-menu')">開始🌈🕒攪拌計畫！</button>
       </div>
     </section>
 
-    <!-- 2. 主選單 -->
     <section id="view-menu" class="view">
       <div class="topbar">
         <div class="brand-mini" onclick="goToView('view-cover')">🌀 場次攪拌小幫手</div>
@@ -302,7 +305,6 @@
       </div>
     </section>
 
-    <!-- 3. 設定頁 -->
     <section id="view-setup" class="view">
       <div class="topbar">
         <button class="btn btn-secondary" onclick="goToView('view-menu')">← 返回選單</button>
@@ -347,7 +349,6 @@
       </div>
     </section>
 
-    <!-- 4. 5秒攪拌動畫 -->
     <section id="view-mixing" class="view">
       <div class="panel mixing-box">
         <h2>🌀 正在為你瘋狂攪拌中...</h2>
@@ -361,7 +362,6 @@
       </div>
     </section>
 
-    <!-- 5. 分頁式結果展示 -->
     <section id="view-result" class="view">
       <div class="topbar">
         <button class="btn btn-secondary" onclick="goToView('view-menu')">← 返回選單</button>
@@ -376,7 +376,6 @@
       </div>
     </section>
 
-    <!-- 6. 攪拌回顧 -->
     <section id="view-history" class="view">
       <div class="topbar">
         <button class="btn btn-secondary" onclick="goToView('view-menu')">← 返回選單</button>
@@ -420,81 +419,46 @@
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
 
-    /* ==========================================================
-       1. 彩虹社（にじさんじ）角色池（日文漢字／官方原文，不使用羅馬拼音）
-       ========================================================== */
     const VTUBER_POOL = [
-      // VOLTACTION
-      { name: "渡会雲雀", group: "VOLTACTION", img: makeAvatar("渡会雲雀", "#6d28d9", "#c084fc"), accessories: "紫色挑染層次假髮、銀色耳骨夾與吊墜耳環、黑紫外套。", makeup: "眼頭微閃紫粉珠光，眼線微揚；下眼瞼掃淡淡藕紫色。" },
-      { name: "セラフ・ダズルガーデン", group: "VOLTACTION", img: makeAvatar("セラフ", "#be123c", "#fb7185"), accessories: "酒紅微捲短髮、黑緞帶頸鍊、學院風領結。", makeup: "暖酒紅大地色暈染眼尾，眉型微挑展現優雅感。" },
-      { name: "風楽奏斗", group: "VOLTACTION", img: makeAvatar("風楽奏斗", "#92400e", "#f59e0b"), accessories: "淺棕層次短髮、皮夾克或黑金背心、耳環。", makeup: "暖棕大地色修容，眼尾微拉長強調俐落氣質。" },
-      { name: "四季凪アキラ", group: "VOLTACTION", img: makeAvatar("四季凪", "#0f766e", "#2dd4bf"), accessories: "深綠黑短髮、眼鏡、深色西裝襯衫與手套。", makeup: "冷灰棕眼影打底，細長內眼線與清透底妝。" },
-
-      // ROF-MAO & JP 人氣成員
-      { name: "不破湊", group: "ROF-MAO", img: makeAvatar("不破湊", "#7e22ce", "#e879f9"), accessories: "銀白粉紫挑染狼尾假髮、華麗耳夾、白紫西裝。", makeup: "眼頭與臥蠶強提亮，深棕細長下至眼線。" },
-      { name: "剣持刀也", group: "ROF-MAO", img: makeAvatar("剣持刀也", "#4338ca", "#818cf8"), accessories: "深紫黑短假髮、制服西裝、竹刀或弓道包。", makeup: "自然乾淨少年感底妝，眼尾微平拉。" },
-      { name: "加賀美ハヤト", group: "ROF-MAO", img: makeAvatar("加賀美", "#9a3412", "#fb923c"), accessories: "深棕側分短假髮、西裝領帶、社長胸針。", makeup: "眉眼深邃修容，搭配微光澤健康底妝。" },
-      { name: "甲斐田晴", group: "ROF-MAO", img: makeAvatar("甲斐田晴", "#1d4ed8", "#93c5fd"), accessories: "銀灰漸層短髮、和風羽織與研究員配件。", makeup: "冷調藍灰打底，柔和下垂眼線顯少年感。" },
-      { name: "葛葉", group: "ChroNoiR", img: makeAvatar("葛葉", "#991b1b", "#f87171"), accessories: "銀白長狼尾假髮、紅瞳美瞳、運動外套或禮服。", makeup: "紅色系眼尾微暈染，下眼瞼冷灰陰影帶厭世感。" },
-      { name: "叶", group: "ChroNoiR", img: makeAvatar("叶", "#0369a1", "#7dd3fc"), accessories: "暖棕柔和短髮、貓咪抱枕或針織外套。", makeup: "溫柔大地色系，眼線細順不銳利。" },
-      { name: "ローレン・イロアス", group: "エデン組", img: makeAvatar("ローレン", "#b91c1c", "#fda4af"), accessories: "紅黑雙色層次短髮、警衛風外套與項鍊。", makeup: "紅棕煙燻眼尾，修容強調下顎線。" },
-      { name: "イブラヒム", group: "にじさんじ JP", img: makeAvatar("イブラヒム", "#334155", "#94a3b8"), accessories: "銀白短髮、深色襯衫外套、耳飾。", makeup: "冷色系眼窩修容，強調立體鼻影。" },
-      { name: "月ノ美兎", group: "にじさんじ JP", img: makeAvatar("月ノ美兎", "#1e3a8a", "#60a5fa"), accessories: "黑長直假髮、紅色髮夾、制服百褶裙。", makeup: "清透校園風底妝，眼線俐落微垂。" },
-      { name: "笹木咲", group: "にじさんじ JP", img: makeAvatar("笹木咲", "#be185d", "#f472b6"), accessories: "粉棕短假髮、連帽運動外套、髮夾。", makeup: "粉橘元氣腮紅，圓亮可愛系眼妝。" },
-      { name: "椎名唯華", group: "にじさんじ JP", img: makeAvatar("椎名唯華", "#c026d3", "#f0abfc"), accessories: "銀白微捲長髮、大蝴蝶結與寬鬆制服。", makeup: "無辜垂眼畫法，搭配蜜桃粉腮紅。" },
-      { name: "星川サラ", group: "にじさんじ JP", img: makeAvatar("星川サラ", "#ca8a04", "#fde047"), accessories: "金髮雙馬尾、星星髮飾、亮眼制服。", makeup: "明亮金色臥蠶打亮，橘粉系元氣唇妝。" },
-      { name: "リゼ・ヘルエスタ", group: "さんばか", img: makeAvatar("リゼ", "#0284c7", "#7dd3fc"), accessories: "藍灰中長假髮、皇冠頭飾、藍白宮廷風制服。", makeup: "清透冷白底妝，柔和粉棕眼影。" },
-      { name: "アンジュ・カトリーナ", group: "さんばか", img: makeAvatar("アンジュ", "#b45309", "#fcd34d"), accessories: "深紅棕短假髮、鍊金術師外套、皮帶。", makeup: "暖紅棕眼尾，英氣自然眉型。" },
-      { name: "戌亥とこ", group: "さんばか", img: makeAvatar("戌亥とこ", "#7e22ce", "#d8b4fe"), accessories: "茶褐長髮、和風髮飾、犬耳頭飾。", makeup: "溫柔粉紫眼影，強調纖長睫毛。" },
-      { name: "緑仙", group: "にじさんじ JP", img: makeAvatar("緑仙", "#047857", "#6ee7b7"), accessories: "深綠黑短假髮、中式風外套、圓框眼鏡。", makeup: "自然乾淨底妝，眼尾微紅點綴。" },
-      { name: "社築", group: "にじさんじ JP", img: makeAvatar("社築", "#1f2937", "#6b7280"), accessories: "深棕亂髮、半框眼鏡、工程師襯衫。", makeup: "自然霧面底妝，強調眉眼俐落度。" },
-      { name: "アルス・アルマル", group: "にじさんじ JP", img: makeAvatar("アルス", "#1d4ed8", "#38bdf8"), accessories: "淺藍長假髮、魔法帽、披風。", makeup: "可愛圓眼與微紅臉頰。" },
-      { name: "小柳ロウ", group: "Dytica", img: makeAvatar("小柳ロウ", "#312e81", "#60a5fa"), accessories: "黑藍漸層層次假髮、深色和風／現代風外套。", makeup: "冷冽灰藍眼影，拉長細眼線。" },
-      { name: "星導ショウ", group: "Dytica", img: makeAvatar("星導ショウ", "#4c1d95", "#a78bfa"), accessories: "銀白紫挑染假髮、星象感耳飾、長外套。", makeup: "紫灰調微閃眼妝，清透冷白底妝。" },
-      { name: "伊波ライ", group: "Dytica", img: makeAvatar("伊波ライ", "#065f46", "#34d399"), accessories: "深棕綠挑染短髮、工裝外套與工具袋。", makeup: "暖棕自然修容，清爽元氣感。" },
-      { name: "叢雲カゲツ", group: "Dytica", img: makeAvatar("叢雲", "#9f1239", "#fb7185"), accessories: "黑紅挑染忍者風假髮、圍巾、手甲。", makeup: "俐落上揚眼線，紅色系微點綴。" },
-
-      // EN 組（官方原文）
-      { name: "Mysta Rias", group: "Luxiem", img: makeAvatar("Mysta", "#b45309", "#fbbf24"), accessories: "狐狸耳貝雷帽、格紋偵探外套、橘棕假髮。", makeup: "微下垂無辜眼，暖橘棕加深下眼尾。" },
-      { name: "Ike Eveland", group: "Luxiem", img: makeAvatar("Ike", "#1d4ed8", "#60a5fa"), accessories: "半框眼鏡、藍白側分假髮、羽毛筆胸針。", makeup: "灰棕眼影打底，細長眼線與冷白底妝。" },
-      { name: "Shu Yamino", group: "Luxiem", img: makeAvatar("Shu", "#4338ca", "#a855f7"), accessories: "黑紫挑染長髮、咒術師耳飾、寬袖外套。", makeup: "下眼尾紫紅挑色，加強睫毛與冷調修容。" },
-      { name: "Vox Akuma", group: "Luxiem", img: makeAvatar("Vox", "#991b1b", "#ef4444"), accessories: "黑紅漸層長髮、黑色耳環、和風羽織。", makeup: "深紅眼影大範圍暈染，濃顏系魅惑眼線。" },
-      { name: "Luca Kaneshiro", group: "Luxiem", img: makeAvatar("Luca", "#ca8a04", "#fde047"), accessories: "金髮高馬尾、紫黑毛領外套、金色鍊條。", makeup: "暖金亮片點綴眼皮中央，俐落英氣眉。" },
-      { name: "Alban Knox", group: "Noctyx", img: makeAvatar("Alban", "#c2410c", "#fdba74"), accessories: "橘棕挑染短髮、怪盜風帽子與手套。", makeup: "眼頭打亮與暖橘腮紅，打造俏皮少年感。" },
-      { name: "Sonny Brisko", group: "Noctyx", img: makeAvatar("Sonny", "#a16207", "#facc15"), accessories: "金棕短髮、治安官外套與胸章。", makeup: "俐落英氣眉型，暖棕立體修容。" },
-      { name: "Uki Violeta", group: "Noctyx", img: makeAvatar("Uki", "#6b21a8", "#d8b4fe"), accessories: "紫粉漸層假髮、星空耳飾、寬鬆外套。", makeup: "紫粉微閃珠光，溫柔微垂眼線。" },
-      { name: "Fulgur Ovid", group: "Noctyx", img: makeAvatar("Fulgur", "#374151", "#9ca3af"), accessories: "銀白紅挑染短髮、賽博風耳機與外套。", makeup: "冷灰修容搭配細微紅色下眼尾。" }
+      { name: "渡会雲雀", group: "VOLTACTION", img: makeAvatar("渡会雲雀", "#6d28d9", "#c084fc"), accessories: "紫色挑染層次假髮、銀色耳骨夾、黑紫外套。", makeup: "眼頭微閃紫粉珠光，眼線微揚；下眼瞼掃藕紫。" },
+      { name: "セラフ・ダズルガーデン", group: "VOLTACTION", img: makeAvatar("セラフ", "#be123c", "#fb7185"), accessories: "酒紅微捲短髮、黑緞帶頸鍊、學院風領結。", makeup: "暖酒紅大地色暈染眼尾，眉型微挑。" },
+      { name: "風楽奏斗", group: "VOLTACTION", img: makeAvatar("風楽奏斗", "#92400e", "#f59e0b"), accessories: "淺棕層次短髮、皮夾克、耳環。", makeup: "暖棕大地色修容，眼尾微拉長。" },
+      { name: "四季凪アキラ", group: "VOLTACTION", img: makeAvatar("四季凪", "#0f766e", "#2dd4bf"), accessories: "深綠黑短髮、眼鏡、西裝襯衫。", makeup: "冷灰棕眼影打底，細長內眼線。" },
+      { name: "不破湊", group: "ROF-MAO", img: makeAvatar("不破湊", "#7e22ce", "#e879f9"), accessories: "銀白粉紫狼尾假髮、華麗耳夾、白紫西裝。", makeup: "眼頭與臥蠶強提亮，深棕細長下至眼線。" },
+      { name: "剣持刀也", group: "ROF-MAO", img: makeAvatar("剣持刀也", "#4338ca", "#818cf8"), accessories: "深紫黑短假髮、制服西裝。", makeup: "自然乾淨少年感底妝，眼尾微平拉。" },
+      { name: "加賀美ハヤト", group: "ROF-MAO", img: makeAvatar("加賀美", "#9a3412", "#fb923c"), accessories: "深棕側分短假髮、西裝領帶。", makeup: "眉眼深邃修容，微光澤底妝。" },
+      { name: "甲斐田晴", group: "ROF-MAO", img: makeAvatar("甲斐田晴", "#1d4ed8", "#93c5fd"), accessories: "銀灰漸層短髮、和風羽織。", makeup: "冷調藍灰打底，柔和下垂眼線。" },
+      { name: "葛葉", group: "ChroNoiR", img: makeAvatar("葛葉", "#991b1b", "#f87171"), accessories: "銀白長狼尾假髮、紅瞳美瞳。", makeup: "紅色系眼尾微暈染，冷灰下眼瞼。" },
+      { name: "叶", group: "ChroNoiR", img: makeAvatar("叶", "#0369a1", "#7dd3fc"), accessories: "暖棕柔和短髮、針織外套。", makeup: "溫柔大地色系，眼線細順。" },
+      { name: "ローレン・イロアス", group: "エデン組", img: makeAvatar("ローレン", "#b91c1c", "#fda4af"), accessories: "紅黑雙色層次短髮、警衛風外套。", makeup: "紅棕煙燻眼尾，修容強調下顎。" },
+      { name: "イブラヒム", group: "にじさんじ JP", img: makeAvatar("イブラヒム", "#334155", "#94a3b8"), accessories: "銀白短髮、深色襯衫外套。", makeup: "冷色系眼窩修容，立體鼻影。" },
+      { name: "月ノ美兎", group: "にじさんじ JP", img: makeAvatar("月ノ美兎", "#1e3a8a", "#60a5fa"), accessories: "黑長直假髮、紅色髮夾、制服。", makeup: "清透校園風底妝，眼線俐落。" },
+      { name: "笹木咲", group: "にじさんじ JP", img: makeAvatar("笹木咲", "#be185d", "#f472b6"), accessories: "粉棕短假髮、連帽外套。", makeup: "粉橘元氣腮紅，圓亮眼妝。" },
+      { name: "椎名唯華", group: "にじさんじ JP", img: makeAvatar("椎名唯華", "#c026d3", "#f0abfc"), accessories: "銀白微捲長髮、大蝴蝶結。", makeup: "無辜垂眼畫法，蜜桃粉腮紅。" },
+      { name: "星川サラ", group: "にじさんじ JP", img: makeAvatar("星川サラ", "#ca8a04", "#fde047"), accessories: "金髮雙馬尾、星星髮飾。", makeup: "金色臥蠶打亮，橘粉元氣唇妝。" },
+      { name: "リゼ・ヘルエスタ", group: "さんばか", img: makeAvatar("リゼ", "#0284c7", "#7dd3fc"), accessories: "藍灰中長假髮、皇冠頭飾。", makeup: "清透冷白底妝，柔和粉棕眼影。" },
+      { name: "アンジュ・カトリーナ", group: "さんばか", img: makeAvatar("アンジュ", "#b45309", "#fcd34d"), accessories: "深紅棕短假髮、鍊金術師外套。", makeup: "暖紅棕眼尾，英氣眉型。" },
+      { name: "戌亥とこ", group: "さんばか", img: makeAvatar("戌亥とこ", "#7e22ce", "#d8b4fe"), accessories: "茶褐長髮、和風髮飾。", makeup: "溫柔粉紫眼影，纖長睫毛。" },
+      { name: "Mysta Rias", group: "Luxiem", img: makeAvatar("Mysta", "#b45309", "#fbbf24"), accessories: "狐狸耳貝雷帽、格紋偵探外套。", makeup: "微下垂無辜眼，暖橘棕下眼尾。" },
+      { name: "Ike Eveland", group: "Luxiem", img: makeAvatar("Ike", "#1d4ed8", "#60a5fa"), accessories: "半框眼鏡、藍白側分假髮。", makeup: "灰棕眼影打底，細長眼線。" },
+      { name: "Shu Yamino", group: "Luxiem", img: makeAvatar("Shu", "#4338ca", "#a855f7"), accessories: "黑紫挑染長髮、咒術師耳飾。", makeup: "下眼尾紫紅挑色，冷調修容。" },
+      { name: "Vox Akuma", group: "Luxiem", img: makeAvatar("Vox", "#991b1b", "#ef4444"), accessories: "黑紅漸層長髮、和風羽織。", makeup: "深紅眼影暈染，魅惑眼線。" },
+      { name: "Luca Kaneshiro", group: "Luxiem", img: makeAvatar("Luca", "#ca8a04", "#fde047"), accessories: "金髮高馬尾、紫黑毛領外套。", makeup: "暖金亮片眼皮，俐落英氣眉。" }
     ];
 
-    /* ==========================================================
-       2. 當紅動漫角色池
-       ========================================================== */
     const ANIME_POOL = [
-      { name: "艾連・葉卡", group: "進擊的巨人", img: makeAvatar("艾連", "#065f46", "#34d399"), accessories: "自由之翼披風、褐色中長假髮、皮帶扣。", makeup: "眉壓眼與深邃眼窩修容，眼尾平拉。" },
-      { name: "里維・阿卡曼", group: "進擊的巨人", img: makeAvatar("里維", "#334155", "#94a3b8"), accessories: "黑色中分短髮、白色領巾、調查兵團外套。", makeup: "三白眼畫法，冷灰陰影打造厭世感。" },
-      { name: "米卡莎・阿卡曼", group: "進擊的巨人", img: makeAvatar("米卡莎", "#7f1d1d", "#dc2626"), accessories: "黑短髮、經典紅圍巾、調查兵團制服。", makeup: "俐落冷靜眼妝，眼尾自然拉長。" },
-      { name: "竈門炭治郎", group: "鬼滅之刃", img: makeAvatar("炭治郎", "#047857", "#10b981"), accessories: "黑綠格紋羽織、花札耳飾、額頭傷疤。", makeup: "圓亮眼型搭配暖紅棕，額頭暈染疤痕。" },
-      { name: "竈門禰豆子", group: "鬼滅之刃", img: makeAvatar("禰豆子", "#be123c", "#fda4af"), accessories: "粉紅麻葉紋和服、竹筒、長捲黑橘假髮。", makeup: "粉嫩圓眼妝容，加強下睫毛。" },
-      { name: "我妻善逸", group: "鬼滅之刃", img: makeAvatar("善逸", "#d97706", "#fcd34d"), accessories: "黃橘三角羽織、金橘短髮、日輪刀。", makeup: "垂眼畫法搭配暖黃橘眼影。" },
-      { name: "冨岡義勇", group: "鬼滅之刃", img: makeAvatar("義勇", "#1e3a8a", "#38bdf8"), accessories: "半半羽織、黑長髮低馬尾、日輪刀。", makeup: "冷冽平眼線，藍灰陰影打底。" },
-      { name: "桐人", group: "刀劍神域", img: makeAvatar("桐人", "#0f172a", "#475569"), accessories: "黑色長版風衣、銀色扣帶、黑短髮。", makeup: "乾淨少年感底妝，大地色輕掃。" },
-      { name: "亞絲娜", group: "刀劍神域", img: makeAvatar("亞絲娜", "#b91c1c", "#fca5a5"), accessories: "紅白戰服、橘棕長髮、細劍道具。", makeup: "清透粉橘眼妝，纖長睫毛與眼下腮紅。" },
-      { name: "五條悟", group: "咒術迴戰", img: makeAvatar("五條悟", "#1e3a8a", "#38bdf8"), accessories: "白色豎立短髮、眼罩或墨鏡、高專制服。", makeup: "冰藍細閃與白色下睫毛提亮。" },
-      { name: "虎杖悠仁", group: "咒術迴戰", img: makeAvatar("虎杖", "#be123c", "#fb923c"), accessories: "粉黑雙色短髮、高專紅帽T制服。", makeup: "清爽暖棕眼窩，強調活力少年感。" },
-      { name: "伏黑惠", group: "咒術迴戰", img: makeAvatar("伏黑惠", "#1e293b", "#64748b"), accessories: "黑色海膽頭短髮、高專深藍制服。", makeup: "冷調下垂眼影，自然霧面底妝。" },
-      { name: "夏油傑", group: "咒術迴戰", img: makeAvatar("夏油傑", "#3730a3", "#818cf8"), accessories: "黑色半丸子頭長髮、耳擴、袈裟或制服。", makeup: "細長狐狸眼線，展現柔和又危險氣質。" },
-      { name: "芙莉蓮", group: "葬送的芙莉蓮", img: makeAvatar("芙莉蓮", "#4338ca", "#c7d2fe"), accessories: "銀白雙馬尾假髮、精靈耳、金白法袍與法杖。", makeup: "清透冷白底妝，柔和淺灰眼線。" },
-      { name: "費倫", group: "葬送的芙莉蓮", img: makeAvatar("費倫", "#581c87", "#d8b4fe"), accessories: "紫長髮、黑色長袍與法杖。", makeup: "溫柔低飽和粉紫眼妝。" },
-      { name: "安妮亞・佛傑", group: "間諜家家酒", img: makeAvatar("安妮亞", "#be185d", "#f9a8d4"), accessories: "粉紅短髮、黑金角狀髮飾、伊甸學園制服。", makeup: "圓亮大眼與可愛粉腮紅。" },
-      { name: "約兒・佛傑", group: "間諜家家酒", img: makeAvatar("約兒", "#7f1d1d", "#ef4444"), accessories: "金色薔薇頭飾、黑色長禮服、細針武器。", makeup: "紅色眼影微醺感，俐落冷豔眼線。" },
-      { name: "星野愛", group: "我推的孩子", img: makeAvatar("星野愛", "#9d174d", "#f472b6"), accessories: "紫黑長髮、兔耳髮飾、華麗偶像打歌服。", makeup: "星星美瞳＋高光臥蠶，明亮粉紫唇妝。" },
-      { name: "真紀真", group: "鏈鋸人", img: makeAvatar("真紀真", "#991b1b", "#fca5a5"), accessories: "粉紅橘辮子長髮、白襯衫黑領帶與西裝褲。", makeup: "冷淡系紅棕色眼線，強調眼神壓迫感。" },
-      { name: "潔世一", group: "藍色監獄", img: makeAvatar("潔世一", "#1d4ed8", "#60a5fa"), accessories: "深藍黑短髮（雙呆毛）、藍色監獄隊服。", makeup: "銳利內眼線，清爽運動少年感。" },
-      { name: "凪誠士郎", group: "藍色監獄", img: makeAvatar("凪誠士郎", "#334155", "#cbd5e1"), accessories: "銀白微亂短髮、運動隊服。", makeup: "微垂懶散眼神，淡灰眼尾陰影。" },
-      { name: "日向翔陽", group: "排球少年", img: makeAvatar("日向", "#c2410c", "#fb923c"), accessories: "橘色微翹短髮、烏野黑橘球衣。", makeup: "元氣暖橘腮紅，明亮自然眼神。" },
-      { name: "影山飛雄", group: "排球少年", img: makeAvatar("影山", "#0f172a", "#334155"), accessories: "黑色齊短髮、烏野 9 號球衣。", makeup: "冷冽直眉與細長內眼線。" },
-      { name: "綠谷出久", group: "我的英雄學院", img: makeAvatar("綠谷", "#065f46", "#34d399"), accessories: "深綠蓬鬆捲短髮、英雄服或雄英制服、雀斑。", makeup: "圓眼放大，臉頰輕點可愛小雀斑。" },
-      { name: "爆豪勝己", group: "我的英雄學院", img: makeAvatar("爆豪", "#b45309", "#fbbf24"), accessories: "淺金炸毛短髮、雄英制服或戰鬥護腕。", makeup: "俐落挑眉與上揚紅棕眼尾。" }
+      { name: "艾連・葉卡", group: "進擊的巨人", img: makeAvatar("艾連", "#065f46", "#34d399"), accessories: "自由之翼披風、褐色中長假髮。", makeup: "眉壓眼與深邃眼窩修容。" },
+      { name: "里維・阿卡曼", group: "進擊的巨人", img: makeAvatar("里維", "#334155", "#94a3b8"), accessories: "黑色中分短髮、白色領巾。", makeup: "三白眼畫法，冷灰陰影。" },
+      { name: "竈門炭治郎", group: "鬼滅之刃", img: makeAvatar("炭治郎", "#047857", "#10b981"), accessories: "黑綠格紋羽織、花札耳飾。", makeup: "圓亮眼型搭配暖紅棕。" },
+      { name: "我妻善逸", group: "鬼滅之刃", img: makeAvatar("善逸", "#d97706", "#fcd34d"), accessories: "黃橘三角羽織、日輪刀。", makeup: "垂眼畫法搭配暖黃橘眼影。" },
+      { name: "桐人", group: "刀劍神域", img: makeAvatar("桐人", "#0f172a", "#475569"), accessories: "黑色長版風衣、黑短髮。", makeup: "乾淨少年感底妝。" },
+      { name: "亞絲娜", group: "刀劍神域", img: makeAvatar("亞絲娜", "#b91c1c", "#fca5a5"), accessories: "紅白戰服、橘棕長髮。", makeup: "清透粉橘眼妝，纖長睫毛。" },
+      { name: "五條悟", group: "咒術迴戰", img: makeAvatar("五條悟", "#1e3a8a", "#38bdf8"), accessories: "白色豎立短髮、眼罩或墨鏡。", makeup: "冰藍細閃與白色下睫毛提亮。" },
+      { name: "芙莉蓮", group: "葬送的芙莉蓮", img: makeAvatar("芙莉蓮", "#4338ca", "#c7d2fe"), accessories: "銀白雙馬尾、精靈耳、法杖。", makeup: "清透冷白底妝，柔和淺灰眼線。" },
+      { name: "安妮亞・佛傑", group: "間諜家家酒", img: makeAvatar("安妮亞", "#be185d", "#f9a8d4"), accessories: "粉紅短髮、黑金角狀髮飾。", makeup: "圓亮大眼與可愛粉腮紅。" },
+      { name: "星野愛", group: "我推的孩子", img: makeAvatar("星野愛", "#9d174d", "#f472b6"), accessories: "紫黑長髮、兔耳髮飾。", makeup: "星星美瞳＋高光臥蠶。" },
+      { name: "潔世一", group: "藍色監獄", img: makeAvatar("潔世一", "#1d4ed8", "#60a5fa"), accessories: "深藍黑短髮、藍色監獄隊服。", makeup: "銳利內眼線，清爽少年感。" },
+      { name: "日向翔陽", group: "排球少年", img: makeAvatar("日向", "#c2410c", "#fb923c"), accessories: "橘色微翹短髮、烏野球衣。", makeup: "元氣暖橘腮紅。" }
     ];
 
     const GROUP_POOL = [
@@ -503,14 +467,14 @@
       { name: "Noctyx", img: makeAvatar("Noctyx", "#0f172a", "#3b82f6"), meta: "🌈🕒 EN組第五期｜共五人", desc: "可討論初始賽博裝、週年服裝或街頭常服。" },
       { name: "ROF-MAO", img: makeAvatar("ROF-MAO", "#1e40af", "#f59e0b"), meta: "🌈🕒 JP組人氣綜藝男團｜共四人", desc: "可再討論一週年、打歌服或西裝套裝。" },
       { name: "ChroNoiR", img: makeAvatar("ChroNoiR", "#1f2937", "#ef4444"), meta: "🌈🕒 葛葉＆叶雙人組合｜共兩人", desc: "黑紅×白藍對比色超適合雙人或團照拍寫真！" },
-      { name: "さんばか", img: makeAvatar("さんばか", "#0284c7", "#c084fc"), meta: "🌈🕒 JP組三人女子組合｜共三人", desc: "可討論制服、三週年或幻想風團服！" },
-      { name: "Dytica", img: makeAvatar("Dytica", "#312e81", "#34d399"), meta: "🌈🕒 Oriens/Dytica 英雄組｜共四人", desc: "現代風×英雄設定，場次拍照非常亮眼。" }
+      { name: "さんばか", img: makeAvatar("さんばか", "#0284c7", "#c084fc"), meta: "🌈🕒 JP組三人女子組合｜共三人", desc: "可討論制服、三週年或幻想風團服！" }
     ];
 
     let currentMode = "solo", selectedCategory = "", currentSetup = null, currentResult = null;
-    let activeDayTab = 0, pairIndices = { a: 0, b: 0 }, tempUploadedDataUrl = null;
+    let activeDayTab = 0, pairIndices = { a: 0, b: 0 };
     let selectedRecordKeys = new Set();
-    const STORAGE_KEY = "cosplay_mixer_history_v1";
+    let draftPhotosByDay = {}; // 交作業暫存：{ 0: dataUrl, 1: dataUrl }
+    const STORAGE_KEY = "cosplay_mixer_history_v2";
 
     window.addEventListener("DOMContentLoaded", () => { updateHistoryBadge(); checkUrlShareParam(); });
 
@@ -522,7 +486,7 @@
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg; t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
+      setTimeout(() => t.classList.remove("show"), 2800);
     }
     function escapeJsonForAttr(obj) { return JSON.stringify(obj).replace(/'/g, "&#39;").replace(/"/g, "&quot;"); }
 
@@ -537,17 +501,47 @@
       const bytes = Uint8Array.from(atob(pad), c => c.charCodeAt(0));
       return JSON.parse(new TextDecoder().decode(bytes));
     }
+
+    // 壓縮上傳圖片，讓分享連結能帶走實際照片
+    function compressImageDataUrl(dataUrl, maxSide = 420, quality = 0.65) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
     async function triggerShare(title, text, payloadObj) {
       const url = new URL(window.location.href);
       url.searchParams.set("share", encodeSharePayload(payloadObj));
       const shareUrl = url.toString();
+
+      if (shareUrl.length > 28000) {
+        showToast("照片較大，已改為下載可分享回顧檔（JSON）傳給對方！");
+        const blob = new Blob([JSON.stringify(payloadObj)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `攪拌回顧_${payloadObj.record?.event || "share"}.json`;
+        a.click();
+        return;
+      }
+
       if (navigator.share) {
         try { await navigator.share({ title, text: `${text}\n${shareUrl}`, url: shareUrl }); showToast("已開啟分享選單！"); return; }
         catch (e) { if (e.name === "AbortError") return; }
       }
-      try { await navigator.clipboard.writeText(shareUrl); showToast("已複製專屬分享連結！"); }
+      try { await navigator.clipboard.writeText(shareUrl); showToast("已複製含照片的分享連結！"); }
       catch { prompt("請複製以下分享連結：", shareUrl); }
     }
+
     function shareCurrentSetup() {
       const date = document.getElementById("input-date").value;
       const eventName = document.getElementById("input-event").value.trim();
@@ -556,6 +550,7 @@
       if (currentMode !== "group" && !selectedCategory) return showToast("請先勾選 VTUBER 或動漫角色！");
       triggerShare(`一起來攪拌！${eventName}`, `${eventName} / ${date}`, { type: "setup", mode: currentMode, date, event: eventName, days, category: selectedCategory });
     }
+
     function checkUrlShareParam() {
       const raw = new URLSearchParams(window.location.search).get("share");
       if (!raw) return;
@@ -608,7 +603,6 @@
       const spinImg = document.getElementById("spin-img"), spinName = document.getElementById("spin-name");
       const fill = document.getElementById("spin-progress"), timer = document.getElementById("spin-timer-text");
       const totalMs = 5000, start = Date.now();
-
       const iv = setInterval(() => {
         const el = Date.now() - start;
         fill.style.width = `${Math.min(100, (el / totalMs) * 100)}%`;
@@ -619,7 +613,6 @@
       }, 120);
     }
 
-    // Fisher-Yates 洗牌，確保完全公平且不重複
     function shuffle(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -631,138 +624,50 @@
 
     function finalizeMixResult(pool) {
       let days = currentSetup.days;
-      activeDayTab = 0;
-      pairIndices = { a: 0, b: 0 };
-
-      // 一次洗牌「不放回抽取」，徹底杜絕單人重複與雙人同天／跨天撞角
+      activeDayTab = 0; pairIndices = { a: 0, b: 0 };
       const shuffled = shuffle(pool);
-
       if (currentSetup.mode === "solo") {
-        if (days > shuffled.length) {
-          days = shuffled.length;
-          showToast(`角色池共 ${shuffled.length} 位，已調整為 ${days} 天不重複！`);
-        }
-        const picks = shuffled.slice(0, days);
-        currentResult = { ...currentSetup, days, dayPages: picks.map(char => ({ type: "solo", char })) };
+        days = Math.min(days, shuffled.length);
+        currentResult = { ...currentSetup, days, dayPages: shuffled.slice(0, days).map(char => ({ type: "solo", char })) };
       } else if (currentSetup.mode === "pair") {
-        const maxDays = Math.floor(shuffled.length / 2);
-        if (days > maxDays) {
-          days = maxDays;
-          showToast(`為確保兩人不撞角，已調整為 ${days} 天不重複！`);
-        }
-        // 前 days 個給 A，接下來的 days 個給 B，保證同一天 A ≠ B 且全部天數皆不重複
-        const picksA = shuffled.slice(0, days);
-        const picksB = shuffled.slice(days, days * 2);
-        currentResult = {
-          ...currentSetup,
-          days,
-          dayPages: Array.from({ length: days }, (_, i) => ({
-            type: "pair",
-            a: picksA[i],
-            b: picksB[i]
-          }))
-        };
+        days = Math.min(days, Math.floor(shuffled.length / 2));
+        const a = shuffled.slice(0, days), b = shuffled.slice(days, days * 2);
+        currentResult = { ...currentSetup, days, dayPages: Array.from({ length: days }, (_, i) => ({ type: "pair", a: a[i], b: b[i] })) };
       } else {
-        if (days > shuffled.length) {
-          days = shuffled.length;
-          showToast(`團體池共 ${shuffled.length} 組，已調整為 ${days} 天不重複！`);
-        }
-        const picks = shuffled.slice(0, days);
-        currentResult = { ...currentSetup, days, dayPages: picks.map(group => ({ type: "group", group })) };
+        days = Math.min(days, shuffled.length);
+        currentResult = { ...currentSetup, days, dayPages: shuffled.slice(0, days).map(group => ({ type: "group", group })) };
       }
-
-      renderDayTabs();
-      renderActiveDayPage();
-      goToView("view-result");
+      renderDayTabs(); renderActiveDayPage(); goToView("view-result");
     }
 
     function renderDayTabs() {
-      document.getElementById("result-event-info").textContent =
-        `${currentResult.event} ｜ ${currentResult.date}（共 ${currentResult.days} 天）`;
-      const tabsEl = document.getElementById("result-day-tabs");
-      tabsEl.innerHTML = currentResult.dayPages.map((_, i) => `
-        <button class="day-tab ${i === activeDayTab ? "active" : ""}" onclick="switchDayTab(${i})">
-          Day ${i + 1}
-        </button>
-      `).join("");
+      document.getElementById("result-event-info").textContent = `${currentResult.event} ｜ ${currentResult.date}（共 ${currentResult.days} 天）`;
+      document.getElementById("result-day-tabs").innerHTML = currentResult.dayPages.map((_, i) =>
+        `<button class="day-tab ${i === activeDayTab ? "active" : ""}" onclick="switchDayTab(${i})">Day ${i + 1}</button>`
+      ).join("");
     }
-
-    function switchDayTab(idx) {
-      activeDayTab = idx;
-      renderDayTabs();
-      renderActiveDayPage();
-    }
+    function switchDayTab(idx) { activeDayTab = idx; renderDayTabs(); renderActiveDayPage(); }
+    function slidePair(side, delta) { pairIndices[side] = (pairIndices[side] + delta + currentResult.dayPages.length) % currentResult.dayPages.length; renderActiveDayPage(); }
 
     function renderActiveDayPage() {
-      const page = currentResult.dayPages[activeDayTab];
-      const container = document.getElementById("result-content");
-
+      const page = currentResult.dayPages[activeDayTab], container = document.getElementById("result-content");
       if (page.type === "solo") {
         const c = page.char;
-        container.innerHTML = `
-          <div class="result-card">
-            <span class="tag-pill">Day ${activeDayTab + 1} ・ ${c.group}</span>
-            <img class="char-img" src="${c.img}" alt="${c.name}">
-            <h2 style="font-size:1.8rem; margin-bottom:14px;">${c.name}</h2>
-            <button class="btn btn-outline" data-char='${escapeJsonForAttr(c)}' onclick="openHowToMixModal(JSON.parse(this.dataset.char))">
-              ✨ 如何攪拌？（配件與眼妝教學）
-            </button>
-          </div>
-        `;
+        container.innerHTML = `<div class="result-card"><span class="tag-pill">Day ${activeDayTab + 1} ・ ${c.group}</span><img class="char-img" src="${c.img}" alt="${c.name}"><h2 style="font-size:1.8rem;margin-bottom:14px;">${c.name}</h2><button class="btn btn-outline" data-char='${escapeJsonForAttr(c)}' onclick="openHowToMixModal(JSON.parse(this.dataset.char))">✨ 如何攪拌？（配件與眼妝教學）</button></div>`;
       } else if (page.type === "pair") {
-        const allA = currentResult.dayPages.map(p => p.a);
-        const allB = currentResult.dayPages.map(p => p.b);
-        const cA = allA[pairIndices.a % allA.length];
-        const cB = allB[pairIndices.b % allB.length];
-
-        container.innerHTML = `
-          <p style="text-align:center; color:var(--text-muted); margin-bottom:10px;">
-            目前在 <strong>Day ${activeDayTab + 1}</strong> 分頁（保證 A、B 不撞角且每天皆不重複）👇
-          </p>
-          <div class="pair-grid">
-            <div class="result-card">
-              <span class="tag-pill">A 搭檔 ・ 第 ${pairIndices.a + 1} / ${allA.length} 天</span>
-              <img class="char-img" style="width:130px;height:130px;" src="${cA.img}" alt="${cA.name}">
-              <h3 style="margin-bottom:8px;">${cA.name}</h3>
-              <button class="btn btn-outline" style="padding:8px 14px; font-size:0.85rem;" data-char='${escapeJsonForAttr(cA)}' onclick="openHowToMixModal(JSON.parse(this.dataset.char))">如何攪拌？</button>
-              ${allA.length > 1 ? `<div class="slider-controls"><button class="slide-btn" onclick="slidePair('a',-1)">‹</button><span style="font-size:0.85rem;font-weight:700;">${pairIndices.a + 1} / ${allA.length}</span><button class="slide-btn" onclick="slidePair('a',1)">›</button></div>` : ""}
-            </div>
-            <div class="result-card">
-              <span class="tag-pill">B 搭檔 ・ 第 ${pairIndices.b + 1} / ${allB.length} 天</span>
-              <img class="char-img" style="width:130px;height:130px;" src="${cB.img}" alt="${cB.name}">
-              <h3 style="margin-bottom:8px;">${cB.name}</h3>
-              <button class="btn btn-outline" style="padding:8px 14px; font-size:0.85rem;" data-char='${escapeJsonForAttr(cB)}' onclick="openHowToMixModal(JSON.parse(this.dataset.char))">如何攪拌？</button>
-              ${allB.length > 1 ? `<div class="slider-controls"><button class="slide-btn" onclick="slidePair('b',-1)">‹</button><span style="font-size:0.85rem;font-weight:700;">${pairIndices.b + 1} / ${allB.length}</span><button class="slide-btn" onclick="slidePair('b',1)">›</button></div>` : ""}
-            </div>
-          </div>
-        `;
+        const allA = currentResult.dayPages.map(p => p.a), allB = currentResult.dayPages.map(p => p.b);
+        const cA = allA[pairIndices.a % allA.length], cB = allB[pairIndices.b % allB.length];
+        container.innerHTML = `<p style="text-align:center;color:var(--text-muted);margin-bottom:10px;">目前在 <strong>Day ${activeDayTab + 1}</strong> 分頁（A、B 同天不撞角）👇</p><div class="pair-grid"><div class="result-card"><span class="tag-pill">A 搭檔 ・ 第 ${pairIndices.a + 1}/${allA.length} 天</span><img class="char-img" style="width:130px;height:130px;" src="${cA.img}"><h3 style="margin-bottom:8px;">${cA.name}</h3><button class="btn btn-outline btn-sm" data-char='${escapeJsonForAttr(cA)}' onclick="openHowToMixModal(JSON.parse(this.dataset.char))">如何攪拌？</button>${allA.length > 1 ? `<div class="slider-controls"><button class="slide-btn" onclick="slidePair('a',-1)">‹</button><span>${pairIndices.a + 1}/${allA.length}</span><button class="slide-btn" onclick="slidePair('a',1)">›</button></div>` : ""}</div><div class="result-card"><span class="tag-pill">B 搭檔 ・ 第 ${pairIndices.b + 1}/${allB.length} 天</span><img class="char-img" style="width:130px;height:130px;" src="${cB.img}"><h3 style="margin-bottom:8px;">${cB.name}</h3><button class="btn btn-outline btn-sm" data-char='${escapeJsonForAttr(cB)}' onclick="openHowToMixModal(JSON.parse(this.dataset.char))">如何攪拌？</button>${allB.length > 1 ? `<div class="slider-controls"><button class="slide-btn" onclick="slidePair('b',-1)">‹</button><span>${pairIndices.b + 1}/${allB.length}</span><button class="slide-btn" onclick="slidePair('b',1)">›</button></div>` : ""}</div></div>`;
       } else {
         const g = page.group;
-        container.innerHTML = `
-          <div class="result-card">
-            <span class="tag-pill">Day ${activeDayTab + 1} ・ 彩虹社團體</span>
-            <img class="char-img" src="${g.img}" alt="${g.name}">
-            <h2 style="font-size:2rem; margin-bottom:14px;">${g.name}</h2>
-            <button class="btn btn-outline" data-group='${escapeJsonForAttr(g)}' onclick="openGroupInfoModal(JSON.parse(this.dataset.group))">📖 攪拌介紹說明</button>
-          </div>
-        `;
+        container.innerHTML = `<div class="result-card"><span class="tag-pill">Day ${activeDayTab + 1} ・ 彩虹社團體</span><img class="char-img" src="${g.img}"><h2 style="font-size:2rem;margin-bottom:14px;">${g.name}</h2><button class="btn btn-outline" data-group='${escapeJsonForAttr(g)}' onclick="openGroupInfoModal(JSON.parse(this.dataset.group))">📖 攪拌介紹說明</button></div>`;
       }
-    }
-
-    function slidePair(side, delta) {
-      const len = currentResult.dayPages.length;
-      pairIndices[side] = (pairIndices[side] + delta + len) % len;
-      renderActiveDayPage();
     }
 
     function openModal(html) { document.getElementById("modal-body").innerHTML = html; document.getElementById("modal-backdrop").classList.add("open"); }
     function closeModal() { document.getElementById("modal-backdrop").classList.remove("open"); }
-    function openHowToMixModal(c) {
-      openModal(`<span class="tag-pill">${c.group}</span><h2>如何攪拌：${c.name}</h2><div class="guide-block"><h5>🎒 配件</h5><p>${c.accessories}</p></div><div class="guide-block" style="border-left-color:var(--accent-pink);"><h5 style="color:var(--accent-pink);">💄 眼妝</h5><p>${c.makeup}</p></div>`);
-    }
-    function openGroupInfoModal(g) {
-      openModal(`<h2>${g.name}</h2><p style="font-weight:700;color:var(--primary);margin:8px 0;">${g.meta}</p><div class="guide-block"><h5>✨ 團服討論</h5><p>${g.desc}</p></div>`);
-    }
+    function openHowToMixModal(c) { openModal(`<span class="tag-pill">${c.group}</span><h2>如何攪拌：${c.name}</h2><div class="guide-block"><h5>🎒 配件</h5><p>${c.accessories}</p></div><div class="guide-block" style="border-left-color:var(--accent-pink);"><h5 style="color:var(--accent-pink);">💄 眼妝</h5><p>${c.makeup}</p></div>`); }
+    function openGroupInfoModal(g) { openModal(`<h2>${g.name}</h2><p style="font-weight:700;color:var(--primary);margin:8px 0;">${g.meta}</p><div class="guide-block"><h5>✨ 團服討論</h5><p>${g.desc}</p></div>`); }
 
     function getRecords() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
     function saveRecords(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); updateHistoryBadge(); }
@@ -770,36 +675,41 @@
     function getModeLabel(m) { return m === "solo" ? "單人攪拌" : (m === "pair" ? "雙人攪拌" : "團戰攪拌"); }
 
     function buildSummaryText(res) {
-      return res.dayPages.map((p, i) => {
-        if (p.type === "solo") return `D${i + 1}:${p.char.name}`;
-        if (p.type === "pair") return `D${i + 1}(A:${p.a.name}/B:${p.b.name})`;
-        return `D${i + 1}:${p.group.name}`;
-      }).join("、");
+      return res.dayPages.map((p, i) => p.type === "solo" ? `D${i + 1}:${p.char.name}` : (p.type === "pair" ? `D${i + 1}(A:${p.a.name}/B:${p.b.name})` : `D${i + 1}:${p.group.name}`)).join("、");
     }
 
     function saveCurrentResult() {
-      const records = getRecords(), groupKey = `${currentResult.event}__${currentResult.date}`;
+      const records = getRecords();
+      // 只要日期與場次名相同就歸類一起（不因天數不同分開）
+      const groupKey = `${currentResult.event.trim()}__${currentResult.date}`;
       const entry = {
-        id: "rec_" + Date.now(), mode: currentResult.mode, modeLabel: getModeLabel(currentResult.mode),
-        date: currentResult.date, event: currentResult.event, days: currentResult.days,
-        resultSummary: buildSummaryText(currentResult), photo: null
+        id: "rec_" + Date.now(),
+        author: "我",
+        mode: currentResult.mode,
+        modeLabel: getModeLabel(currentResult.mode),
+        date: currentResult.date,
+        event: currentResult.event.trim(),
+        days: currentResult.days,
+        resultSummary: buildSummaryText(currentResult),
+        photosByDay: {} // { 0: dataUrl, 1: dataUrl }
       };
       const ex = records.find(r => r.groupKey === groupKey);
       if (ex) ex.entries.push(entry);
-      else records.unshift({ groupKey, event: currentResult.event, date: currentResult.date, isFavorite: false, entries: [entry] });
+      else records.unshift({ groupKey, event: entry.event, date: entry.date, isFavorite: false, entries: [entry] });
       saveRecords(records);
-      showToast("已儲存全部天數到「攪拌回顧」✨");
+      showToast("已儲存並依「場次＋日期」自動歸類✨");
       goToView("view-menu");
     }
 
-    function openHistoryView() { selectedRecordKeys.clear(); renderHistoryList(); goToView("view-history"); }
-
-    function getSortedRecordsWithIndex() {
-      return getRecords()
-        .map((group, rawIdx) => ({ group, rawIdx }))
-        .sort((a, b) => Number(Boolean(b.group.isFavorite)) - Number(Boolean(a.group.isFavorite)));
+    function hasAnyPhotoInEntry(entry) {
+      return Object.values(entry.photosByDay || {}).some(Boolean);
     }
 
+    function openHistoryView() { selectedRecordKeys.clear(); renderHistoryList(); goToView("view-history"); }
+    function getSortedRecordsWithIndex() {
+      return getRecords().map((group, rawIdx) => ({ group, rawIdx }))
+        .sort((a, b) => Number(Boolean(b.group.isFavorite)) - Number(Boolean(a.group.isFavorite)));
+    }
     function updateToolbarUI() {
       const records = getRecords();
       document.getElementById("history-toolbar").style.display = records.length ? "flex" : "none";
@@ -809,59 +719,39 @@
       document.getElementById("btn-delete-selected").disabled = count === 0;
       document.getElementById("select-all-checkbox").checked = records.length > 0 && count === records.length;
     }
-
-    function toggleSelectRecord(groupKey, checked) {
-      if (checked) selectedRecordKeys.add(groupKey); else selectedRecordKeys.delete(groupKey);
-      updateToolbarUI();
-    }
-
+    function toggleSelectRecord(key, checked) { if (checked) selectedRecordKeys.add(key); else selectedRecordKeys.delete(key); updateToolbarUI(); }
     function toggleSelectAll(checked) {
-      const records = getRecords();
       selectedRecordKeys.clear();
-      if (checked) records.forEach(r => selectedRecordKeys.add(r.groupKey));
+      if (checked) getRecords().forEach(r => selectedRecordKeys.add(r.groupKey));
       renderHistoryList();
     }
-
     function toggleFavoriteSelected() {
-      if (!selectedRecordKeys.size) return;
       const records = getRecords();
       const shouldFav = records.filter(r => selectedRecordKeys.has(r.groupKey)).some(r => !r.isFavorite);
       records.forEach(r => { if (selectedRecordKeys.has(r.groupKey)) r.isFavorite = shouldFav; });
-      saveRecords(records);
-      selectedRecordKeys.clear();
-      renderHistoryList();
+      saveRecords(records); selectedRecordKeys.clear(); renderHistoryList();
       showToast(shouldFav ? "已加入最愛並置頂！❤️" : "已取消最愛標示");
     }
-
     function deleteSelectedRecords() {
-      if (!selectedRecordKeys.size) return;
       if (!confirm(`確定要刪除選取的 ${selectedRecordKeys.size} 筆攪拌紀錄嗎？`)) return;
       saveRecords(getRecords().filter(r => !selectedRecordKeys.has(r.groupKey)));
-      selectedRecordKeys.clear();
-      renderHistoryList();
-      showToast("已刪除所選紀錄");
+      selectedRecordKeys.clear(); renderHistoryList(); showToast("已刪除所選紀錄");
     }
 
     function renderHistoryList() {
       const sorted = getSortedRecordsWithIndex(), el = document.getElementById("history-list");
-      if (!sorted.length) {
-        el.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);">目前還沒有攪拌紀錄喔！</div>`;
-        updateToolbarUI();
-        return;
-      }
+      if (!sorted.length) { el.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);">目前還沒有攪拌紀錄喔！</div>`; updateToolbarUI(); return; }
       el.innerHTML = sorted.map(({ group: g, rawIdx }) => {
-        const hasPhoto = g.entries.some(e => Boolean(e.photo));
+        const hasPhoto = g.entries.some(hasAnyPhotoInEntry);
         const isFav = Boolean(g.isFavorite);
         const isChecked = selectedRecordKeys.has(g.groupKey);
         return `
           <div class="record-item ${isFav ? "favorite" : ""}">
             <div class="record-left">
-              <input type="checkbox" class="record-checkbox" ${isChecked ? "checked" : ""}
-                data-key="${g.groupKey.replace(/"/g, "&quot;")}"
-                onchange="toggleSelectRecord(this.dataset.key, this.checked)" />
+              <input type="checkbox" class="record-checkbox" ${isChecked ? "checked" : ""} data-key="${g.groupKey.replace(/"/g, "&quot;")}" onchange="toggleSelectRecord(this.dataset.key, this.checked)" />
               <div class="record-meta">
-                <h4>${isFav ? `<span class="fav-heart" title="最愛">❤️</span>` : ""}${g.entries.map(e => e.modeLabel).join(" ＋ ")}</h4>
-                <span>${g.event} ｜ ${g.date}</span>
+                <h4>${isFav ? `<span class="fav-heart">❤️</span>` : ""}${g.entries.map(e => `${e.author && e.author !== "我" ? `[${e.author}]` : ""}${e.modeLabel}`).join(" ＋ ")}</h4>
+                <span>${g.event} ｜ ${g.date}（${g.entries.length} 筆歸類）</span>
               </div>
             </div>
             <button class="btn ${hasPhoto ? "btn-primary" : "btn-outline"}" onclick="handleRecordClick(${rawIdx})">
@@ -875,42 +765,167 @@
 
     function handleRecordClick(i) {
       const g = getRecords()[i];
-      if (g.entries.some(e => Boolean(e.photo))) openReviewDetailModal(i, 0);
+      if (g.entries.some(hasAnyPhotoInEntry)) openReviewDetailModal(i, 0);
       else openSubmitHomeworkModal(i, 0);
     }
+
+    // 逐日上傳／更換照片（支援 Day 1 ~ Day N）
     function openSubmitHomeworkModal(gi, ei) {
-      const g = getRecords()[gi], e = g.entries[ei]; tempUploadedDataUrl = null;
-      openModal(`<span class="tag-pill">交作業</span><h2>${e.modeLabel}｜${g.event}</h2><p style="color:var(--text-muted);margin:6px 0 14px;">${e.resultSummary}</p><div class="upload-box" onclick="document.getElementById('photo-input').click()"><p id="upload-hint">📷 點擊上傳一張照片</p><input type="file" id="photo-input" accept="image/*" style="display:none;" onchange="previewUploadedPhoto(event)" /><img id="upload-preview-img" class="upload-preview" style="display:none;" /></div><div class="form-actions" style="justify-content:flex-end;"><button class="btn btn-primary" onclick="confirmHomeworkUpload(${gi},${ei})">✅ 完成</button></div>`);
+      const g = getRecords()[gi], e = g.entries[ei];
+      draftPhotosByDay = { ...(e.photosByDay || {}) };
+      const days = Math.max(1, Number(e.days || 1));
+
+      const cardsHtml = Array.from({ length: days }, (_, d) => {
+        const photo = draftPhotosByDay[d];
+        return `
+          <div class="day-photo-card">
+            <div style="font-weight:800;font-size:0.88rem;margin-bottom:6px;">Day ${d + 1}</div>
+            ${photo ? `<img id="draft-img-${d}" src="${photo}" />` : `<div id="draft-img-${d}" class="day-photo-placeholder">尚未上傳</div>`}
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="triggerDayPhotoUpload(${d})">
+              📷 ${photo ? "更換照片" : "上傳照片"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      openModal(`
+        <span class="tag-pill">逐日交作業 / 編輯照片</span>
+        <h2>${e.modeLabel}｜${g.event}</h2>
+        <p style="color:var(--text-muted);margin:6px 0 10px;">📅 ${g.date} ｜ ${e.resultSummary}</p>
+        <input type="file" id="day-photo-file" accept="image/*" style="display:none;" onchange="handleDayPhotoFile(event)" />
+        <div class="day-photo-grid">${cardsHtml}</div>
+        <div class="form-actions" style="justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="confirmDayPhotosUpload(${gi},${ei})">✅ 完成並儲存</button>
+        </div>
+      `);
     }
-    function previewUploadedPhoto(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => { tempUploadedDataUrl = ev.target.result; const img = document.getElementById("upload-preview-img"); img.src = tempUploadedDataUrl; img.style.display = "block"; };
-      r.readAsDataURL(f);
+
+    let currentUploadDay = 0;
+    function triggerDayPhotoUpload(dayIdx) {
+      currentUploadDay = dayIdx;
+      document.getElementById("day-photo-file").click();
     }
-    function confirmHomeworkUpload(gi, ei) {
-      if (!tempUploadedDataUrl) return showToast("請先上傳照片！");
-      const rec = getRecords(); rec[gi].entries[ei].photo = tempUploadedDataUrl; saveRecords(rec);
-      tempUploadedDataUrl = null; closeModal(); renderHistoryList(); showToast("上傳完成！");
+
+    async function handleDayPhotoFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        const compressed = await compressImageDataUrl(e.target.result, 420, 0.65);
+        draftPhotosByDay[currentUploadDay] = compressed;
+        openSubmitHomeworkModal_refreshPreview(currentUploadDay, compressed);
+      };
+      reader.readAsDataURL(file);
     }
+
+    function openSubmitHomeworkModal_refreshPreview(dayIdx, src) {
+      const el = document.getElementById(`draft-img-${dayIdx}`);
+      if (!el) return;
+      if (el.tagName === "IMG") el.src = src;
+      else {
+        const img = document.createElement("img");
+        img.id = `draft-img-${dayIdx}`;
+        img.src = src;
+        el.replaceWith(img);
+      }
+    }
+
+    function confirmDayPhotosUpload(gi, ei) {
+      const rec = getRecords();
+      rec[gi].entries[ei].photosByDay = { ...draftPhotosByDay };
+      saveRecords(rec);
+      closeModal();
+      renderHistoryList();
+      showToast("逐日照片已更新！重新分享會同步最新照片✨");
+    }
+
+    // 回顧詳情：同場次同日期多筆分頁切換＋逐日照片展示＋補交/更換＋分享
     function openReviewDetailModal(gi, ai) {
       const g = getRecords()[gi], e = g.entries[ai];
-      const tabs = g.entries.length > 1 ? `<div class="tab-bar">${g.entries.map((x, i) => `<button class="tab-btn ${i === ai ? "active" : ""}" onclick="openReviewDetailModal(${gi},${i})">${x.modeLabel}</button>`).join("")}</div>` : "";
+      const days = Math.max(1, Number(e.days || 1));
+
+      const tabs = g.entries.length > 1
+        ? `<div class="tab-bar">${g.entries.map((x, i) => `<button class="tab-btn ${i === ai ? "active" : ""}" onclick="openReviewDetailModal(${gi},${i})">${x.author && x.author !== "我" ? `[${x.author}]` : ""}${x.modeLabel}</button>`).join("")}</div>`
+        : "";
+
+      const photosHtml = Array.from({ length: days }, (_, d) => {
+        const p = (e.photosByDay || {})[d];
+        return `
+          <div class="day-photo-card">
+            <div style="font-weight:800;font-size:0.88rem;margin-bottom:6px;">Day ${d + 1}</div>
+            ${p ? `<img src="${p}" />` : `<div class="day-photo-placeholder">此日尚無照片</div>`}
+          </div>
+        `;
+      }).join("");
+
       const payload = { event: g.event, date: g.date, entry: e };
-      openModal(`${tabs}<span class="tag-pill">${e.modeLabel}</span><h2>${g.isFavorite ? "❤️ " : ""}${g.event}</h2><p style="color:var(--text-muted);margin:6px 0;">📅 ${g.date}</p><p style="margin-bottom:14px;">🎭 ${e.resultSummary}</p>${e.photo ? `<img src="${e.photo}" style="width:100%;max-height:300px;object-fit:cover;border-radius:16px;" />` : ""}<div class="form-actions"><button class="btn btn-outline" onclick="openSubmitHomeworkModal(${gi},${ai})">📷 ${e.photo ? "更換照片" : "補交照片"}</button><button class="share-fab" data-payload='${escapeJsonForAttr(payload)}' onclick="shareReviewRecord(JSON.parse(this.dataset.payload))">📤</button></div>`);
+
+      openModal(`
+        ${tabs}
+        <span class="tag-pill">${e.author && e.author !== "我" ? `分享者：${e.author} ・ ` : ""}${e.modeLabel}</span>
+        <h2>${g.isFavorite ? "❤️ " : ""}${g.event}</h2>
+        <p style="color:var(--text-muted);margin:6px 0;">📅 ${g.date}（${days} 天）</p>
+        <p style="margin-bottom:10px;">🎭 ${e.resultSummary}</p>
+        <div class="day-photo-grid">${photosHtml}</div>
+        <div class="form-actions">
+          <button class="btn btn-outline" onclick="openSubmitHomeworkModal(${gi},${ai})">📷 上傳 / 更換各日照片</button>
+          <button class="share-fab" title="分享最新回顧（含照片）" data-payload='${escapeJsonForAttr(payload)}' onclick="shareReviewRecord(JSON.parse(this.dataset.payload))">📤</button>
+        </div>
+      `);
     }
+
     function shareReviewRecord(payload) {
-      const safe = { ...payload.entry }; if (safe.photo && safe.photo.length > 3500) safe.photo = null;
-      triggerShare(`攪拌回顧｜${payload.event}`, `${payload.event}（${payload.date}）`, { type: "review", record: { event: payload.event, date: payload.date, entry: safe } });
+      // 直接讀取目前最新儲存的 entry，確保更改照片後重新分享一定一致
+      const records = getRecords();
+      const groupKey = `${payload.event.trim()}__${payload.date}`;
+      const latestGroup = records.find(r => r.groupKey === groupKey);
+      const latestEntry = latestGroup?.entries.find(x => x.id === payload.entry.id) || payload.entry;
+
+      triggerShare(
+        `攪拌回顧｜${payload.event}`,
+        `${payload.event}（${payload.date}）的 ${latestEntry.modeLabel} 回顧，點開看照片並補上你的場照！`,
+        { type: "review", record: { event: payload.event, date: payload.date, entry: latestEntry } }
+      );
     }
+
     function openSharedReviewModal(rec) {
-      openModal(`<span class="tag-pill">📩 朋友分享的回顧</span><h2>${rec.entry.modeLabel}｜${rec.event}</h2><p style="margin:10px 0;">🎭 ${rec.entry.resultSummary}</p><button class="btn btn-primary" style="width:100%;" data-record='${escapeJsonForAttr(rec)}' onclick="saveSharedReview(JSON.parse(this.dataset.record))">💾 儲存並自動歸類</button>`);
+      const days = Math.max(1, Number(rec.entry.days || 1));
+      const photosHtml = Array.from({ length: days }, (_, d) => {
+        const p = (rec.entry.photosByDay || {})[d];
+        return `<div class="day-photo-card"><div style="font-weight:800;font-size:0.88rem;margin-bottom:6px;">Day ${d + 1}</div>${p ? `<img src="${p}" />` : `<div class="day-photo-placeholder">無照片</div>`}</div>`;
+      }).join("");
+
+      openModal(`
+        <span class="tag-pill">📩 朋友分享的攪拌回顧</span>
+        <h2>${rec.entry.modeLabel}｜${rec.event}</h2>
+        <p style="color:var(--text-muted);margin:6px 0;">📅 ${rec.date}（${days} 天）</p>
+        <p style="margin-bottom:10px;">🎭 ${rec.entry.resultSummary}</p>
+        <div class="day-photo-grid">${photosHtml}</div>
+        <button class="btn btn-primary" style="width:100%;" data-record='${escapeJsonForAttr(rec)}' onclick="saveSharedReview(JSON.parse(this.dataset.record))">
+          💾 儲存到我的回顧（依場次＋日期自動歸類，並可補傳我的照片）
+        </button>
+      `);
     }
+
     function saveSharedReview(rec) {
-      const records = getRecords(), key = `${rec.event}__${rec.date}`, ex = records.find(r => r.groupKey === key);
-      const item = { ...rec.entry, id: "rec_shared_" + Date.now() };
-      if (ex) ex.entries.push(item); else records.unshift({ groupKey: key, event: rec.event, date: rec.date, isFavorite: false, entries: [item] });
-      saveRecords(records); closeModal(); openHistoryView(); showToast("已儲存並自動歸類！");
+      const records = getRecords();
+      const eventClean = rec.event.trim();
+      const groupKey = `${eventClean}__${rec.date}`;
+      const existing = records.find(r => r.groupKey === groupKey);
+      const item = {
+        ...rec.entry,
+        id: "rec_shared_" + Date.now(),
+        author: "朋友分享",
+        photosByDay: { ...(rec.entry.photosByDay || {}) }
+      };
+
+      if (existing) existing.entries.push(item);
+      else records.unshift({ groupKey, event: eventClean, date: rec.date, isFavorite: false, entries: [item] });
+
+      saveRecords(records);
+      closeModal();
+      openHistoryView();
+      showToast("已儲存並自動歸類！點開即可補傳你的照片✨");
     }
   </script>
 </body>
